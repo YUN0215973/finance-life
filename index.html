@@ -513,6 +513,156 @@ canvas.v3d{display:block;width:100%!important;height:100%!important;touch-action
 .cr-me{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#FFF6EC;border-radius:18px;padding:12px;margin:12px 0}
 .cr-me b{display:block;font-size:24px}.cr-me small{display:block;color:var(--dgray)}
 .cr-wait .cr-ol{text-align:left}
+.cr-dur{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.cr-dur select{font:inherit;border:2px solid var(--lgray);border-radius:12px;padding:4px 8px;background:#fff;color:var(--ink)}
+.cr-timer{font-size:54px;font-weight:900;font-variant-numeric:tabular-nums;margin:6px 0}
+.cr-timer.warn{color:var(--coral);animation:nbPulse 1s infinite}
+.cr-timer.up{font-size:28px;color:var(--coral)}
+.cr-pill{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;font-weight:900;font-size:18px;padding:6px 18px;border-radius:999px;box-shadow:var(--sh);font-variant-numeric:tabular-nums}
+.cr-pill.warn{background:var(--coral);animation:crBob .8s infinite}
+.cr-card.cr-hot{border:3px solid var(--coral)}
+</style>
+<style>
+/* ===== v1.8 年度結算 ===== */
+.rs-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rs-sub{color:var(--dgray);font-weight:700}
+.rs-hero{text-align:center;background:linear-gradient(180deg,#FFF6EC,#FFEBDD);border-radius:22px;padding:14px 10px 16px;margin:12px 0}
+.rs-hero small{color:var(--dgray);font-weight:700}
+.rs-big{font-size:40px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.rs-chg{font-size:17px}.rs-chg b{font-size:20px}
+.rs-h3{margin:18px 0 8px;font-size:17px}
+.rs-h3 small{font-weight:400;font-size:13px}
+.rs-flow{background:#FFFBF6;border-radius:18px;padding:8px 12px}
+.rs-f{display:grid;grid-template-columns:minmax(118px,34%) 1fr 92px;align-items:center;gap:8px;padding:5px 0}
+.rs-fl{font-size:15px;white-space:nowrap}
+.rs-ft{height:16px;background:#F3EAE0;border-radius:999px;overflow:hidden}
+.rs-ft i{display:block;height:100%;border-radius:999px;animation:crGrow .9s ease}
+.rs-ft i.in{background:linear-gradient(90deg,#9BE3B8,#45BE7E)}.rs-ft i.out{background:linear-gradient(90deg,#FFC2B3,#EE6A4C)}
+.rs-fv{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.rs-sum{border-top:2px dashed var(--lgray);margin-top:4px;padding-top:8px}
+.rs-sum .rs-fl{font-weight:900}
+@keyframes crGrow{from{width:0}}
+.rs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rs-st{background:#fff;border:2px solid var(--lgray);border-radius:18px;padding:8px 4px;text-align:center;line-height:1.3}
+.rs-si{font-size:22px;display:block}
+.rs-st small{display:block;color:var(--dgray);font-size:12px}
+.rs-st b{display:block;font-size:20px}
+.rs-st em{font-style:normal;font-weight:900;font-size:13px}
+.rs-rows{display:flex;flex-direction:column;gap:8px}
+.rs-row{background:#fff;border:2px solid var(--lgray);border-radius:16px;overflow:hidden}
+.rs-row summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none}
+.rs-row summary::-webkit-details-marker{display:none}
+.rs-row summary:after{content:'▾';color:var(--dgray);margin-left:4px;transition:transform .2s}
+.rs-row[open] summary:after{transform:rotate(180deg)}
+.rs-row[open]{border-color:#FFC9A8}
+.rs-ri{font-size:20px;flex:none}
+.rs-rt{flex:1;font-weight:700;font-size:15px;line-height:1.4}
+.rs-tag{flex:none;font-size:13px;font-weight:900;border-radius:999px;padding:2px 10px;background:#F3EAE0;color:var(--ink);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.rs-tag.good{background:#DDF6E8;color:#23845F}.rs-tag.bad{background:#FFE4DC;color:#C8462D}.rs-tag.love{background:#FFE6EE;color:#C8577A}
+.rs-body{padding:0 14px 12px 42px;font-size:15px}
+.rs-body p{margin:4px 0}
+.rs-alloc{display:flex;height:22px;border-radius:999px;overflow:hidden;background:#F3EAE0}
+.rs-alloc span{display:block;height:100%}
+.rs-leg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;font-size:14px;margin-top:8px}
+.rs-leg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:4px}
+.rs-next{justify-content:center}
+.rs-more{margin-top:14px;background:#FFFBF6;border-radius:16px;padding:10px 14px}
+.rs-more summary{cursor:pointer;font-weight:700;color:var(--dgray)}
+.rs-more[open] summary{margin-bottom:8px}
+@media (max-width:420px){.rs-f{grid-template-columns:104px 1fr 84px}.rs-fl{font-size:13px}.rs-big{font-size:34px}}
+</style>
+<style>
+/* ===== v1.9 後期玩法 ===== */
+.fc{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid #FFD9B8;border-radius:20px;padding:12px 14px;margin:12px 0}
+.fc-l{text-align:center;flex:none;width:96px;line-height:1.2}
+.fc-l small{display:block;color:var(--dgray);font-size:12px}
+.fc-g{font-size:46px;font-weight:900;line-height:1.05}
+.fc-g.g-S{color:#E0A100}.fc-g.g-A{color:#2E9C78}.fc-g.g-B{color:#3D7FC2}.fc-g.g-C{color:#C98A5E}.fc-g.g-D{color:#B0A39A}
+.fc-r{flex:1;min-width:0}
+.fc-need{font-size:16px}.fc-need b{font-size:20px;color:var(--coral)}
+.fc-bar{height:10px;background:#F3EAE0;border-radius:999px;overflow:hidden;margin:4px 0 8px}
+.fc-bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD978,#FFA94D);border-radius:999px}
+.fc-tips div{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;border-top:1px dashed var(--lgray)}
+.fc-tips span{flex:none;font-weight:900;color:#2E9C78}
+.nbanner{display:flex;flex-direction:column;border-radius:16px;padding:10px 14px;margin:10px 0;line-height:1.5}
+.nbanner b{font-size:17px}.nbanner span{font-size:14px}
+.nb-clx{background:linear-gradient(90deg,#3D4B6B,#6A4C93);color:#fff;animation:nbPulse 1.6s ease-in-out infinite}
+.nb-new{background:#E4F4FF;border:2px solid #9ED0F5}
+.nb-big{background:#FFF1D6;border:2px solid #FFD27A}
+@keyframes nbPulse{50%{box-shadow:0 0 0 6px rgba(106,76,147,.18)}}
+.bigcard{border:3px solid #FFD27A}
+.clx{text-align:center;border-radius:20px;padding:16px;margin-bottom:10px;color:#fff}
+.clx-crash{background:linear-gradient(160deg,#4A3F6B,#C8462D)}.clx-bubble{background:linear-gradient(160deg,#FF8FAB,#FFB84D)}
+.clx-head{font-size:22px;font-weight:900}
+.clx-big{font-size:30px;font-weight:900;margin:6px 0;animation:clxShake .5s ease 2}
+.clx p{text-align:left;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}
+@keyframes clxShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<style>
+/* ===== v2.0 ===== */
+.fu{background:#F4FBF6;border:2px solid #A7E0BF;border-radius:18px;padding:10px 14px;margin:10px 0}
+.fu-h{font-weight:900;font-size:17px;margin-bottom:4px}
+.fu-i{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed #CDEBD8;font-size:15px;line-height:1.55}
+.fu-i:first-of-type{border-top:0}
+.fu-i span{font-size:20px;flex:none}
+.fu-i p{margin:0}.fu-i b{margin-right:4px}
+.fu-i.good{background:#FFF6D6;border-radius:12px;padding:8px}
+.fu-i.bad p b{color:#C8462D}
+.goal-tip{background:#FFF6EC;border:2px dashed #FFC48A;border-radius:16px;padding:10px 14px;margin-top:12px;animation:crPop .3s ease}
+.goal-tip .gt-h{font-weight:900;margin-bottom:4px}
+.goal-tip ul{margin:0 0 0 20px}.goal-tip li{margin:3px 0;font-size:15px}
+.town2d-wrap{border-radius:20px;overflow:hidden;box-shadow:var(--sh-s);background:#CFEFD2}
+.town2d{display:block;width:100%;height:auto}
+.t2-b{cursor:pointer;transition:transform .25s;transform-box:fill-box;transform-origin:50% 100%}
+.t2-b:hover{transform:translateY(-4px)}
+.t2-b.sel{animation:t2Bounce .5s ease;filter:drop-shadow(0 0 6px #FFC24D) drop-shadow(0 0 2px #FFA94D)}
+.t2-b:focus{outline:none}
+.t2-tag{pointer-events:none}
+@keyframes t2Bounce{40%{transform:translateY(-10px)}70%{transform:translateY(2px)}}
+.t2-cloud{animation:t2Drift 30s linear infinite alternate}.t2-cloud.slow{animation-duration:45s}
+@keyframes t2Drift{to{transform:translateX(90px)}}
+.t2-car{animation:t2Car 9s linear infinite}
+@keyframes t2Car{from{transform:translateX(-60px)}to{transform:translateX(840px)}}
+.t2-blink{animation:t2Blink 1s steps(2) infinite}
+@keyframes t2Blink{50%{opacity:.25}}
+.t2-float{animation:crBob 1.6s ease-in-out infinite}
+.t2-rain{animation:t2Rain .8s linear infinite}
+@keyframes t2Rain{to{transform:translate(-6px,20px);opacity:0}}
+@media (max-width:640px){.town2d-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.town2d{width:680px;max-width:none}}
+</style>
+<style>
+/* ===== v2.1 自訂外觀 ===== */
+.look-ed{display:flex;gap:16px;align-items:center;background:#FFFBF6;border-radius:20px;padding:12px;margin:8px 0}
+.look-pv{flex:none;width:130px;height:150px;background:radial-gradient(circle at 50% 70%,#FFE9D6 0,#FFF6EC 70%);border-radius:18px;display:flex;align-items:flex-end;justify-content:center;padding:6px}
+.look-pv svg{width:120px;height:138px}
+.look-opts{flex:1;min-width:0}
+.lk-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.lk-row b{flex:none;width:36px;font-size:14px;color:var(--dgray)}
+.lk-row>div{display:flex;flex-wrap:wrap;gap:6px}
+.lk-sw{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--lgray);cursor:pointer;padding:0}
+.lk-sw.on{box-shadow:0 0 0 3px var(--coral)}
+.lk-chip{border:2px solid var(--lgray);background:#fff;border-radius:999px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.lk-chip.on{border-color:var(--coral);background:#FFF1E8;font-weight:700}
+.lk-rand{margin-top:6px}
+@media (max-width:520px){.look-ed{flex-direction:column}.look-pv{width:150px}}
+/* ===== v2.3 手繪插畫 ===== */
+.title-art{display:block;width:min(720px,100%);margin:0 auto 6px;border-radius:24px;box-shadow:var(--sh)}
+.has-title-art #titleChars{display:none}
+.gcard.has-art span[id^="pv"],.gcard.has-art canvas{display:none}
+.gcard-art{display:block;width:100px;height:130px;object-fit:contain;mix-blend-mode:multiply;margin:0 auto}
+.has-char-art #lookH,.has-char-art #lookBox,.has-char-art #crLookH,.has-char-art #crLook{display:none}
+.pig-art{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.end-art{display:block;width:100%;max-width:420px;margin:0 auto 12px;border-radius:20px;box-shadow:var(--sh-s)}
+.town-art{display:block;width:100%;border-radius:20px;box-shadow:var(--sh-s);margin:8px 0}
+.town-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.art-face,.art-icon{display:inline-block;vertical-align:middle;background-repeat:no-repeat;mix-blend-mode:multiply}
+.art-face{border-radius:50%;background-color:#fff}
+.npc-row{display:flex;align-items:flex-end;gap:10px;margin:-4px 0 8px}
+.npc-art{width:84px;height:110px;object-fit:contain;mix-blend-mode:multiply;flex:none}
+.npc-art.sm{position:absolute;right:8px;bottom:0;width:70px;height:92px}
+.npc-say{background:#FFF6EC;border:2px solid #FFD9B8;border-radius:16px 16px 16px 4px;padding:8px 12px;font-weight:700;margin-bottom:14px}
+.town-bg{position:relative;margin-bottom:8px}.town-bg img:first-child{display:block;width:100%;border-radius:14px}
+.tip-card{display:block;width:100%;max-width:220px;border-radius:12px;margin:0 auto 6px}
 </style>
 </head>
 <body>
@@ -1058,7 +1208,7 @@ function genWorld(code) {
   w.card[2] = allIds.pop(); w.card[4] = allIds.pop();
   const rest = shuffle(allIds.concat(CARDS.filter(c => c.phase === 'work').map(c => c.id)));
   [6, 8, 10].forEach(y => w.card[y] = rest.pop());
-  w.quiz = shuffle(QBANK.map((_, i) => i)).slice(0, 10);
+  w.quiz = shuffle(Array.from({length:67}, (_, i) => i)).slice(0, 10);   // 固定 67 次亂數，題庫換了也不影響之後的景氣與報酬
   w.qOrder = w.quiz.map(() => shuffle([0, 1, 2]));
   w.hn = [[]]; w.nw = [[]]; w.rm = [0];                // v1.1：各檔持股報酬、持股快訊、感情事件
   for (let y = 1; y <= 10; y++) { w.hn[y] = HOLD_IDS.map(() => R()); w.nw[y] = [R(), R(), R()]; w.rm[y] = R(); }
@@ -1576,7 +1726,7 @@ function renderMix(disp) {
   const box = $('#mixBox'); if (!box) return;
   const amt = disp * (S.cur.stk || 0) / 100, n = S.mix.length || 1;
   box.innerHTML = `<div class="mix-h">今年股票預算要買哪幾檔？<small>可以複選，預算平均分配。</small></div>
-    <div class="mix-chips">${HOLD_IDS.map(k => { const h = holdInfo(k), on = S.mix.includes(k); return `<button class="chip ${on ? 'on' : ''}" onclick="toggleMix('${k}',${disp})"><span class="ci">${h.i}</span>${h.n}<small>${h.etf ? h.tag : h.ind}</small>${on ? `<em>${money(amt / n)}</em>` : ''}</button>`; }).join('')}</div>
+    <div class="mix-chips">${HOLD_IDS.filter(holdOpen).map(k => { const h = holdInfo(k), on = S.mix.includes(k); return `<button class="chip ${on ? 'on' : ''}" onclick="toggleMix('${k}',${disp})"><span class="ci">${h.i}</span>${h.n}<small>${h.etf ? h.tag : h.ind}</small>${on ? `<em>${money(amt / n)}</em>` : ''}</button>`; }).join('')}</div>
     <div class="row"><button class="btn small blue" onclick="showCoInfo()">📋 看財報與說明</button><span class="muted">${S.mix.length >= 3 ? '分散在不同產業，單一公司出事的影響變小。' : S.mix.length === 1 && !holdInfo(S.mix[0]).etf ? '只買一家公司，風險比較集中喔。' : ''}</span></div>
     ${S.stock > 1 ? `<table class="mt hold-table"><tr><th>目前持股</th><th class="num">市值</th><th></th></tr>${HOLD_IDS.filter(k => S.hold[k] > 1).map(k => `<tr><td>${hIcon(k)} ${hName(k)}</td><td class="num">${money(S.hold[k])}</td><td class="num"><button class="btn small red" onclick="sellHolding('${k}',${disp})">賣出</button></td></tr>`).join('')}</table>
     <p class="muted">賣出會扣${tm('手續費')}，ETF 證交稅 0.1%、個股 0.3%，錢回到活存。</p>` : ''}`;
@@ -1599,7 +1749,7 @@ function showCoInfo() {
   const row = (k, v) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`;
   const bg = modal(`<div class="ct pick-title">📋 可以投資的標的</div>
     <p class="muted">公司名稱都是虛構的，財報特徵參考課堂個案。點名詞可以看解釋。</p>
-    <div class="pick-grid">${HOLD_IDS.map(k => { const c = holdInfo(k); return `<div class="pick-co"><div class="pco-h"><span class="icon">${c.i}</span><b>${c.n}</b><small>${c.ind}</small></div>
+    <div class="pick-grid">${HOLD_IDS.filter(holdOpen).map(k => { const c = holdInfo(k); return `<div class="pick-co"><div class="pco-h"><span class="icon">${c.i}</span><b>${c.n}</b><small>${c.ind}</small></div>
       ${c.etf ? `<p class="mt">${c.d}</p><p class="muted">${k === 'etf' ? `${tm('ETF')}一次分散到很多公司，適合${tm('定期定額')}、長期持有。` : `每年會${tm('配息')}；除息時價格會先扣掉配息，之後漲回去叫填息。`}</p>`
       : `<table>${row(tm('毛利率'), c.gm)}${row(tm('ROE'), c.roe)}${row(tm('EPS'), c.eps)}${row(tm('負債比率', '負債比'), c.debt)}${row(tm('流動比率'), c.cur)}${row(tm('營業現金流'), c.cf)}${row(tm('應收帳款天數', '收款天數'), c.ar)}</table><p class="muted">${c.note}</p><p><b>${c.style}</b></p>`}</div>`; }).join('')}</div>`, [{t:'關閉'}]);
   bg.querySelector('.modal').classList.add('wide');
@@ -1737,8 +1887,8 @@ const actOf = id => ACTS.find(a => a.id === id);
 const actsFor = y => ACTS.filter(a => a.ok(y));
 function actFxText(a, y) {
   const f = a.fx(y), out = [];
-  if (f.special === 'gov') out.push(`−${money(f.cost)}・考上就轉任公職（加薪較慢，但不會被裁員）`);
-  if (f.special === 'biz') return '投入 20 萬創業金，成功收入大增，失敗會虧掉本金';
+  if (f.special === 'gov') out.push(`−${money(f.cost)}・明年初放榜，考上就轉任公職（加薪較慢，但不會被裁員）`);
+  if (f.special === 'biz') return '投入 20 萬創業金，明年揭曉：成功收入大增，失敗會虧掉本金';
   if (f.gain) out.push(`+${money(f.gain)}${a.id === 'study' ? ' 書卷獎' : ''}`); if (f.cost && !f.special) out.push(`−${money(f.cost)}`);
   if (f.hp) out.push(`健康 ${f.hp > 0 ? '+' : '−'}${Math.abs(f.hp)}`); if (f.dh) out.push(`幸福 ${f.dh > 0 ? '+' : '−'}${Math.abs(f.dh)}`);
   if (f.cr) out.push(`信用 +${f.cr}`);
@@ -1789,15 +1939,12 @@ function applyActs(y) {
     if (f.special === 'gov') {
       out.cost += f.cost;
       const p = .3 + .15 * (S.prep.govExam || 0) + .05 * Math.min(S.prep.study || 0, 3); S.prep.govExam = (S.prep.govExam || 0) + 1;
-      if (careerRoll(y, 2) < p) { const old = S.salary; S.path = 'gov'; S.salary = Math.max(38000, S.salary * .95); unlock('civil'); (S.pathLog = S.pathLog || []).push({y, t:'考上公職'}); out.notes.push(`🏛 國考上榜！明年起轉任公務員，月薪 ${money(old)} → ${money(S.salary)}。之後每年調薪 2%（比較慢），但景氣不好也不會被裁員。`); out.dh += 5; }
-      else out.notes.push(`🏛 這次差了幾分落榜（錄取機率約 ${Math.round(p * 100)}%）。明年再選「準備公職考試」，機率會提高。`);
+      S.pend = {k:'gov', y, p}; out.notes.push('🏛 考完了！國考明年初放榜，等結果吧。');
     }
     if (f.special === 'biz') {
       const cap = 200000; S.prep.bizTried = 1; out.pay = (out.pay ? out.pay + '；' : '') + pay(cap);
       const p = .4 + (S.credit >= 700 ? .15 : 0) + .05 * Math.min(S.actCount.course || 0, 2) + .05 * Math.min(S.prep.market || 0, 2) + (S.goal === 'startup' ? .05 : 0);
-      if (careerRoll(y, 2) < p) { const old = S.salary; S.path = 'biz'; S.salary *= 1.5; S.cash += cap * .5; (S.pathLog = S.pathLog || []).push({y, t:'創業成功'});
-        out.notes.push(`🏪 創業成功！你的店有了穩定的客人，拿回一半本金 ${money(cap * .5)}，每月收入 ${money(old)} → ${money(S.salary)}。之後收入跟著景氣變動。`); out.dh += 6; unlock('boss'); }
-      else { S.salary *= .9; S.path = 'corp'; (S.pathLog = S.pathLog || []).push({y, t:'創業失敗'}); out.notes.push(`🏪 創業失敗了（成功機率約 ${Math.round(p * 100)}%）。20 萬本金全部虧掉，只好重新找工作，月薪變成 ${money(S.salary)}。<br><span class="muted">創業前先存好生活預備金、保持好信用、累積專業，失敗時才不會傷筋動骨。</span>`); out.dh -= 8; }
+      S.pend = {k:'biz', y, p}; out.notes.push('🏪 你投入 20 萬，店開起來了！經營得怎麼樣，明年年初揭曉。');
     }
   });
   if (out.cost) out.pay = (out.pay ? out.pay + '；' : '') + pay(out.cost);
@@ -2295,7 +2442,7 @@ const Mascot = {
       if (S.debt > 0.5) out.push('你還有卡債！循環利率很高，先還債比投資更划算。');
       out.push('股票預算可以分散買好幾檔，一家出事也不怕。', '保險要達可支配所得的 5% 才算有保障。');
     } else if (id === 's-result') {
-      out.push('看看「本年金額變化明細」，每一塊錢的來去都在這裡。');
+      out.push('先看最上面的總資產，再看「錢從哪裡來、到哪裡去」，就知道今年為什麼變多或變少。', '「今年發生的事」每一行都可以點開，看說明和課堂重點。');
       if (S.happy < 40) out.push('幸福值有點低，明年享樂消費可以多一點，或選「睡飽好好休息」。');
       if (S.health < 50) out.push('健康值偏低，生病的機率會變高，記得運動和休息。');
       out.push('按「下一年」會自動存檔。');
@@ -2349,8 +2496,9 @@ const TOURS = {
     {sel:'#btnSettle', t:'年度結算', d:'都選好了就按這裡，看看這一年會發生什麼事！'}
   ],
   result: [
-    {sel:'#s-result table', t:'金額變化明細', d:'每一筆收入、支出、利息和投資報酬都列在這裡。'},
-    {sel:'.stats3', t:'人生狀態', d:'幸福、健康、信用的變化和原因。'},
+    {sel:'#s-result .rs-hero', t:'年底總資產', d:'今年結束後你有多少錢，比去年多了還是少了。'},
+    {sel:'#s-result .rs-flow', t:'錢從哪裡來、到哪裡去', d:'收入減掉生活費和花掉的錢，再加上投資賺賠和事件，就是總資產的變化。'},
+    {sel:'#s-result .rs-rows', t:'今年發生的事', d:'每一行點開都有說明；想看每一筆怎麼算，點最下面的完整明細。'},
     {sel:'#s-result .btn.big', t:'下一年', d:'按下一年會自動存檔，繼續你的人生！'}
   ]
 };
@@ -2709,28 +2857,78 @@ function selectTown3D(id) {
 const HAIRS = ['#6B3E2E', '#2E2A2A', '#E3A04F', '#8E4A6E', '#9A8FB0'];
 const SHIRTS = ['#FF9EB5', '#7FC8FF', '#7ED6A0', '#FFD978', '#FFFFFF'];
 /* ---------- 角色（腳底中心在原點，高約 170） ---------- */
+/* ---------- 角色（v2.1 手繪繪本風：柔和配色、淡淡的線條與光影；腳底中心在原點，高約 175） ---------- */
+const LOOK = {
+  skin:['#FFE6D3', '#F7D2B3', '#EBB893', '#CC9169', '#8E5D40'],
+  hair:['#3B2A24', '#6B3E2E', '#A0623A', '#D9A55B', '#2F3247', '#8E4A6E', '#C9C3BA'],
+  hairStyle:[['short', '短髮'], ['fluffy', '蓬鬆'], ['side', '旁分'], ['long', '長髮'], ['bob', '鮑伯頭'], ['pony', '馬尾'], ['bun', '包包頭']],
+  outfit:[['tee', 'T 恤'], ['hoodie', '帽 T'], ['overall', '吊帶褲'], ['dress', '洋裝']],
+  color:['#FFB36B', '#F29CB3', '#8CC9F0', '#93D3A2', '#F4D06F', '#B7A4E0', '#F5F1EA'],
+  acc:[['none', '無'], ['glasses', '眼鏡'], ['straw', '草帽'], ['beanie', '毛帽'], ['phones', '耳機'], ['flower', '髮花'], ['scarf', '圍巾']]
+};
+const lookDefault = g => g === 'f' ? {skin:1, hair:1, hairStyle:'long', outfit:'dress', color:1, acc:'none'} : {skin:1, hair:0, hairStyle:'short', outfit:'tee', color:0, acc:'none'};
 function avatarG(g, opt = {}) {
   const mood = opt.mood ?? 60, ph = opt.phase, ov = opt.ov || {};
-  const hair = ov.hair || (g === 'f' ? '#4A2E3E' : '#6B3E2E');
-  const shirt = ov.shirt || (ph === 'work' ? '#FFFFFF' : ph === 'grad' ? '#3D4B6B' : g === 'f' ? '#FF9EB5' : '#FFB34D');
+  const L = {...lookDefault(g), ...(opt.look || {})};
+  const skin = LOOK.skin[L.skin] || LOOK.skin[1], hair = ov.hair || LOOK.hair[L.hair] || LOOK.hair[0];
+  const hs = ov.hair ? (g === 'f' ? 'long' : 'short') : L.hairStyle;
+  const outfit = ov.shirt ? (g === 'f' ? 'dress' : 'tee') : L.outfit;
+  let shirt = ov.shirt || LOOK.color[L.color] || LOOK.color[0];
+  if (ph === 'work' && !ov.shirt) shirt = outfit === 'dress' ? shirt : '#FBFAF7';
+  if (ph === 'grad') shirt = '#3D4B6B';
+  const line = 'stroke="#5A4636" stroke-opacity=".45" stroke-width="2.2" stroke-linejoin="round"';
+  const sh = c => `fill="${c}"`, shade = 'fill="#3A2416" opacity=".12"', hi = 'fill="#fff" opacity=".28"';
   let s = '';
-  if (g === 'f') s += `<path d="M-40 -128 Q-44 -84 -30 -78 L30 -78 Q44 -84 40 -128 Z" fill="${hair}"/>`;     // 長髮（在頭後面）
-  s += `<rect x="-26" y="-42" width="22" height="42" rx="10" fill="#4C5D85"/><rect x="4" y="-42" width="22" height="42" rx="10" fill="#4C5D85"/>`;
-  s += `<ellipse cx="-15" cy="-1" rx="13" ry="6" fill="#5A4A44"/><ellipse cx="15" cy="-1" rx="13" ry="6" fill="#5A4A44"/>`;
-  s += `<rect x="-36" y="-98" width="72" height="64" rx="28" fill="${shirt}"/>`;
-  if (ph === 'work') s += `<path d="M-10 -96 L0 -84 L10 -96" fill="none" stroke="#E4D8CC" stroke-width="3"/><path d="M-4 -86 L4 -86 L6 -56 L0 -50 L-6 -56 Z" fill="#EE6A4C"/>`;
-  if (ph === 'college') s += `<rect x="-26" y="-96" width="7" height="58" rx="3.5" fill="#5BB5A0"/><rect x="19" y="-96" width="7" height="58" rx="3.5" fill="#5BB5A0"/>`;
-  s += `<circle cx="-38" cy="-56" r="9" fill="#FFDCC4"/><circle cx="38" cy="-56" r="9" fill="#FFDCC4"/>`;
-  s += `<circle cx="0" cy="-128" r="40" fill="#FFDCC4"/><ellipse cx="-8" cy="-142" rx="22" ry="12" fill="#FFF0E6" opacity=".5"/>`;
-  s += g === 'f' ? `<path d="M-41 -126 C-38 -176 38 -176 41 -126 C30 -146 4 -150 -6 -140 C-16 -150 -32 -146 -41 -126Z" fill="${hair}"/>`
-                 : `<path d="M-40 -124 C-38 -174 38 -174 40 -124 C28 -142 -10 -150 -40 -124Z" fill="${hair}"/>`;
-  s += `<circle cx="-14" cy="-122" r="5" fill="#3A2A26"/><circle cx="14" cy="-122" r="5" fill="#3A2A26"/><circle cx="-12.5" cy="-124" r="1.6" fill="#fff"/><circle cx="15.5" cy="-124" r="1.6" fill="#fff"/>`;
-  s += `<ellipse cx="-24" cy="-108" rx="7" ry="4" fill="#FF9E9E" opacity=".65"/><ellipse cx="24" cy="-108" rx="7" ry="4" fill="#FF9E9E" opacity=".65"/>`;
-  if (opt.mask) s += `<rect x="-20" y="-114" width="40" height="22" rx="9" fill="#FFFFFF" stroke="#D9DCE3" stroke-width="2"/><path d="M-20 -108 L-38 -116 M20 -108 L38 -116" stroke="#D9DCE3" stroke-width="2"/>`;
-  else if (mood >= 70) s += `<path d="M-10 -106 Q0 -94 10 -106" fill="#C9505A" stroke="#3A2A26" stroke-width="3" stroke-linejoin="round"/>`;
-  else if (mood >= 30) s += `<path d="M-8 -104 Q0 -99 8 -104" fill="none" stroke="#3A2A26" stroke-width="3" stroke-linecap="round"/>`;
-  else s += `<path d="M-8 -99 Q0 -106 8 -99" fill="none" stroke="#3A2A26" stroke-width="3" stroke-linecap="round"/><path d="M-20 -116 q-3 7 0 10 q3 -3 0 -10" fill="#7FC8FF"/>`;
-  if (ph === 'grad') s += `<path d="M-46 -164 L0 -182 L46 -164 L0 -148 Z" fill="#3D4B6B"/><rect x="-22" y="-162" width="44" height="12" rx="4" fill="#3D4B6B"/><path d="M38 -164 L40 -140" stroke="#FFD24D" stroke-width="3"/><circle cx="40" cy="-138" r="4" fill="#FFD24D"/>`;
+  // 頭髮（後面）
+  if (hs === 'long') s += `<path d="M-42 -132 Q-48 -76 -32 -66 Q0 -60 32 -66 Q48 -76 42 -132 Z" ${sh(hair)} ${line}/>`;
+  if (hs === 'pony') s += `<path d="M30 -150 Q62 -140 52 -98 Q48 -84 40 -92 Q50 -120 26 -134 Z" ${sh(hair)} ${line}/>`;
+  if (hs === 'bun') s += `<circle cx="0" cy="-174" r="15" ${sh(hair)} ${line}/><circle cx="-4" cy="-178" r="5" ${hi}/>`;
+  // 腳與鞋
+  s += `<rect x="-22" y="-40" width="18" height="40" rx="8" ${sh(outfit === 'dress' ? skin : '#56688F')} ${line}/><rect x="4" y="-40" width="18" height="40" rx="8" ${sh(outfit === 'dress' ? skin : '#56688F')} ${line}/>`;
+  s += `<ellipse cx="-14" cy="-2" rx="13" ry="6.5" fill="#6B5144"/><ellipse cx="14" cy="-2" rx="13" ry="6.5" fill="#6B5144"/><ellipse cx="-17" cy="-4" rx="5" ry="2" ${hi}/><ellipse cx="11" cy="-4" rx="5" ry="2" ${hi}/>`;
+  // 身體與衣服
+  if (outfit === 'dress' && ph !== 'grad') s += `<path d="M-30 -96 Q0 -104 30 -96 L40 -36 Q0 -28 -40 -36 Z" ${sh(shirt)} ${line}/><path d="M-36 -46 Q0 -38 36 -46 L40 -36 Q0 -28 -40 -36 Z" ${shade}/>`;
+  else s += `<rect x="-34" y="-98" width="68" height="62" rx="26" ${sh(shirt)} ${line}/><path d="M-34 -60 Q0 -52 34 -60 L34 -50 Q0 -36 -34 -50 Z" ${shade}/>`;
+  if (outfit === 'overall' && ph !== 'grad') s += `<path d="M-24 -76 H24 V-40 Q0 -34 -24 -40 Z" fill="#5E7FB5" ${line}/><rect x="-22" y="-98" width="7" height="26" rx="3" fill="#5E7FB5"/><rect x="15" y="-98" width="7" height="26" rx="3" fill="#5E7FB5"/><circle cx="-18" cy="-76" r="2.5" fill="#FFD978"/><circle cx="18" cy="-76" r="2.5" fill="#FFD978"/>`;
+  if (outfit === 'hoodie' && ph !== 'grad') s += `<path d="M-20 -98 Q0 -84 20 -98" fill="none" stroke="#5A4636" stroke-opacity=".35" stroke-width="3"/><path d="M-6 -90 v14 M6 -90 v14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><rect x="-16" y="-62" width="32" height="14" rx="6" ${shade}/>`;
+  s += `<ellipse cx="-14" cy="-86" rx="12" ry="6" ${hi}/>`;
+  if (ph === 'work') s += `<path d="M-10 -97 L0 -86 L10 -97" fill="none" stroke="#D9CEC2" stroke-width="3"/><path d="M-4 -88 L4 -88 L6 -60 L0 -54 L-6 -60 Z" fill="#E0735A"/>`;
+  if (ph === 'college') s += `<rect x="-27" y="-96" width="6" height="56" rx="3" fill="#6FB7A0" opacity=".9"/><rect x="21" y="-96" width="6" height="56" rx="3" fill="#6FB7A0" opacity=".9"/>`;
+  if (L.acc === 'scarf') s += `<path d="M-26 -100 Q0 -88 26 -100 Q28 -90 22 -86 Q0 -78 -22 -86 Q-28 -90 -26 -100 Z" fill="#E86F5C" ${line}/><rect x="10" y="-88" width="10" height="22" rx="4" fill="#E86F5C"/>`;
+  // 手
+  s += `<circle cx="-37" cy="-54" r="9" ${sh(skin)} ${line}/><circle cx="37" cy="-54" r="9" ${sh(skin)} ${line}/>`;
+  // 頭
+  s += `<ellipse cx="0" cy="-130" rx="38" ry="37" ${sh(skin)} ${line}/><ellipse cx="0" cy="-104" rx="22" ry="5" ${shade}/><ellipse cx="-12" cy="-148" rx="16" ry="9" ${hi}/>`;
+  // 耳朵
+  s += `<ellipse cx="-37" cy="-128" rx="6" ry="8" ${sh(skin)} ${line}/><ellipse cx="37" cy="-128" rx="6" ry="8" ${sh(skin)} ${line}/>`;
+  // 瀏海與髮型（前面）
+  const front = {
+    short:`<path d="M-39 -128 C-40 -176 40 -176 39 -128 C30 -146 10 -152 -4 -146 C-16 -154 -32 -148 -39 -128Z" ${sh(hair)} ${line}/>`,
+    fluffy:`<path d="M-41 -124 C-50 -150 -32 -178 -6 -172 C10 -184 46 -170 41 -124 C34 -140 22 -146 12 -140 C4 -152 -10 -150 -16 -142 C-26 -148 -36 -140 -41 -124Z" ${sh(hair)} ${line}/>`,
+    side:`<path d="M-39 -124 C-42 -176 40 -178 39 -126 C36 -150 22 -158 8 -160 C-6 -148 -26 -140 -39 -124Z" ${sh(hair)} ${line}/>`,
+    long:`<path d="M-40 -124 C-38 -176 38 -176 40 -124 C32 -144 6 -150 -4 -140 C-14 -150 -32 -146 -40 -124Z" ${sh(hair)} ${line}/>`,
+    bob:`<path d="M-42 -110 C-48 -176 48 -176 42 -110 C38 -104 34 -112 34 -124 C26 -144 6 -148 -2 -140 C-12 -148 -30 -142 -34 -124 C-34 -112 -38 -104 -42 -110Z" ${sh(hair)} ${line}/>`,
+    pony:`<path d="M-39 -126 C-40 -176 40 -176 39 -126 C30 -144 8 -150 -2 -142 C-14 -150 -32 -146 -39 -126Z" ${sh(hair)} ${line}/><circle cx="32" cy="-140" r="4" fill="#E86F5C"/>`,
+    bun:`<path d="M-39 -126 C-40 -172 40 -172 39 -126 C30 -144 8 -150 -2 -142 C-14 -150 -32 -146 -39 -126Z" ${sh(hair)} ${line}/>`
+  }[hs] || '';
+  s += front + `<path d="M-20 -164 Q-6 -170 8 -166" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // 臉：大眼睛、腮紅
+  if (opt.mask) s += `<ellipse cx="-13" cy="-128" rx="5" ry="6" fill="#3A2A26"/><ellipse cx="13" cy="-128" rx="5" ry="6" fill="#3A2A26"/><rect x="-20" y="-120" width="40" height="22" rx="9" fill="#FFFFFF" stroke="#D9DCE3" stroke-width="2"/><path d="M-20 -114 L-38 -122 M20 -114 L38 -122" stroke="#D9DCE3" stroke-width="2"/>`;
+  else {
+    s += `<ellipse cx="-13" cy="-128" rx="5.5" ry="7" fill="#3A2A26"/><ellipse cx="13" cy="-128" rx="5.5" ry="7" fill="#3A2A26"/><circle cx="-11" cy="-131" r="2.2" fill="#fff"/><circle cx="15" cy="-131" r="2.2" fill="#fff"/><circle cx="-14.5" cy="-125" r="1" fill="#fff" opacity=".8"/><circle cx="11.5" cy="-125" r="1" fill="#fff" opacity=".8"/>`;
+    s += `<path d="M-20 -140 q6 -4 12 -1 M8 -141 q6 -3 12 1" stroke="#5A4636" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if (mood >= 70) s += `<path d="M-9 -113 Q0 -103 9 -113 Q0 -109 -9 -113Z" fill="#C9505A" stroke="#5A3A30" stroke-width="2.2" stroke-linejoin="round"/>`;
+    else if (mood >= 30) s += `<path d="M-6 -111 Q0 -107 6 -111" fill="none" stroke="#5A3A30" stroke-width="2.4" stroke-linecap="round"/>`;
+    else s += `<path d="M-7 -106 Q0 -112 7 -106" fill="none" stroke="#5A3A30" stroke-width="2.4" stroke-linecap="round"/><path d="M-22 -122 q-3 7 0 10 q3 -3 0 -10" fill="#8CC9F0"/>`;
+  }
+  s += `<ellipse cx="-24" cy="-116" rx="7" ry="4" fill="#FF9A9A" opacity=".5"/><ellipse cx="24" cy="-116" rx="7" ry="4" fill="#FF9A9A" opacity=".5"/>`;
+  // 配飾
+  if (L.acc === 'glasses') s += `<circle cx="-13" cy="-128" r="10" fill="#fff" fill-opacity=".15" stroke="#4A3A32" stroke-width="2.4"/><circle cx="13" cy="-128" r="10" fill="#fff" fill-opacity=".15" stroke="#4A3A32" stroke-width="2.4"/><path d="M-3 -129 h6" stroke="#4A3A32" stroke-width="2.4"/>`;
+  if (L.acc === 'phones') s += `<path d="M-40 -130 C-40 -180 40 -180 40 -130" fill="none" stroke="#4A4F63" stroke-width="5"/><rect x="-48" y="-140" width="12" height="22" rx="6" fill="#E86F5C"/><rect x="36" y="-140" width="12" height="22" rx="6" fill="#E86F5C"/>`;
+  if (L.acc === 'flower') s += `<g transform="translate(-26 -156)">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-6" rx="4" ry="6" fill="#FFB3C6" transform="rotate(${a})"/>`).join('')}<circle r="3.5" fill="#FFD978"/></g>`;
+  if (L.acc === 'beanie' && ph !== 'grad') s += `<path d="M-40 -136 C-40 -184 40 -184 40 -136 Z" fill="#E8836B" ${line}/><rect x="-42" y="-142" width="84" height="12" rx="6" fill="#D9694F"/><circle cx="0" cy="-182" r="8" fill="#FBEFE4"/>`;
+  if (L.acc === 'straw' && ph !== 'grad') s += `<ellipse cx="0" cy="-150" rx="56" ry="12" fill="#EAC57A" ${line}/><path d="M-30 -152 C-28 -184 28 -184 30 -152 Z" fill="#F2D08A" ${line}/><path d="M-30 -158 Q0 -150 30 -158 L30 -152 Q0 -144 -30 -152Z" fill="#E86F5C"/>`;
+  if (ph === 'grad') s += `<path d="M-46 -166 L0 -184 L46 -166 L0 -150 Z" fill="#2F3A55"/><rect x="-22" y="-164" width="44" height="12" rx="4" fill="#2F3A55"/><path d="M38 -166 L40 -142" stroke="#FFD24D" stroke-width="3"/><circle cx="40" cy="-140" r="4" fill="#FFD24D"/>`;
   return s;
 }
 function avatarSVG(g, opt) { return `<svg viewBox="-56 -186 112 194" aria-hidden="true">${avatarG(g, opt)}</svg>`; }
@@ -2826,7 +3024,7 @@ function buildRoomSVG(V) {
   const together = V.rom.st === 'dating' || V.rom.st === 'married';
   if (together) s += `<g id="rP" filter="url(#rd)">${avatarG(V.rom.g || 'f', {mood:(V.rom.love ?? 60) >= 40 ? 80 : 50, ov:{hair:HAIRS[V.rom.hair || 0], shirt:SHIRTS[V.rom.shirt || 0]}})}</g>
     <g id="rH"><g class="fl"><path d="M0 0 C -14 -12 -24 4 0 18 C 24 4 14 -12 0 0Z" fill="#FF6F8E"/></g></g>`;
-  s += `<g id="rC" filter="url(#rd)">${avatarG(V.g, {mood:V.happy, phase:work && !V.grad ? 'work' : 'college', mask:V.health < 40})}</g>`;
+  s += `<g id="rC" filter="url(#rd)">${avatarG(V.g, {mood:V.happy, phase:work && !V.grad ? 'work' : 'college', mask:V.health < 40, look:V.look || (S && S.look)})}</g>`;
   if (V.happy >= 80) s += `<g id="rFx"><g class="fl"><path d="M40 -170 v-22 l14 -4 v18" fill="none" stroke="#FFC14D" stroke-width="4" stroke-linecap="round"/><ellipse cx="36" cy="-170" rx="6" ry="4.5" fill="#FFC14D"/><ellipse cx="50" cy="-174" rx="6" ry="4.5" fill="#FFC14D"/></g><g class="fl" style="animation-delay:1.2s"><path d="M-46 -160 v-18" stroke="#FF8FAB" stroke-width="4" stroke-linecap="round"/><ellipse cx="-50" cy="-160" rx="6" ry="4.5" fill="#FF8FAB"/></g></g>`;
   else if (V.happy < 30) s += `<g id="rFx"><ellipse cx="0" cy="-196" rx="38" ry="14" fill="#8E9AB0"/><ellipse cx="-16" cy="-206" rx="18" ry="12" fill="#8E9AB0"/><g class="rr">${[-22, -6, 10, 24].map(x => `<line x1="${x}" y1="-180" x2="${x - 3}" y2="-170" stroke="#7FC8FF" stroke-width="3" stroke-linecap="round"/>`).join('')}</g></g>`;
   s += '</svg>';
@@ -3084,7 +3282,7 @@ const isWork = y => y >= 5;
 let hudPrev = null;
 function renderHud() {
   const y = Math.max(S.year, 1);
-  drawSprite($('#hudAvatar'), S.gender, {mood:S.happy, phase:isWork(y) && !gradYears(y) ? 'work' : 'college'});
+  drawSprite($('#hudAvatar'), S.gender, {mood:S.happy, phase:isWork(y) && !gradYears(y) ? 'work' : 'college', look:S.look});
   const gl = goalOf(S);
   $('#hudName').textContent = S.name;
   $('#hudGoal').textContent = gl ? `${gl.i} ${gl.n} ${goalPct()}%` : '';
@@ -3336,7 +3534,7 @@ function pickQuiz() {
   let pool = QBANK.filter(q => !used.has(q.q) && !seen.has(qKey(q)));
   if (!pool.length) { writeJSON(QSEEN_KEY, []); pool = QBANK.filter(q => !used.has(q.q)); }
   const q = pool[Math.floor(Math.random() * pool.length)];
-  const order = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const order = q.a.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return {q, order};
 }
 function askQuiz() {
@@ -3348,7 +3546,7 @@ function askQuiz() {
   const bg = modal(`<div class="quizbox"><div class="ct">❓ 快問快答 第 ${y} / 10 題${catTag(q.w)}</div>
     <p class="quiz-q mt">${q.q}</p>
     ${hint !== null ? '<p class="muted">📚 你讀過理財書，先幫你刪掉一個錯的選項！</p>' : ''}
-    <div id="qOpts">${order.map((k, i) => `<button class="btn opt ${['blue', '', 'pink'][i]}" data-k="${k}" ${k === hint ? 'disabled style="text-decoration:line-through"' : ''}>${'ABC'[i]}. ${q.a[k]}</button>`).join('')}</div>
+    <div id="qOpts">${order.map((k, i) => `<button class="btn opt ${['blue', '', 'pink', 'green'][i]}" data-k="${k}" ${k === hint ? 'disabled style="text-decoration:line-through"' : ''}>${'ABCD'[i]}. ${q.a[k]}</button>`).join('')}</div>
     <div id="qFb"></div></div>`, [], {locked:true});
   bg.querySelectorAll('#qOpts .btn').forEach(b => b.onclick = () => {
     const right = +b.dataset.k === 0;
@@ -3447,6 +3645,8 @@ function submitAlloc() {
   if (TA_YEARS.includes(S.year)) steps.push(next => showTA(log, next));
   if (PICK_YEARS.includes(S.year)) steps.push(next => showPick(log, next));
   const nw = newsOf(S.year); if (nw) steps.push(next => showNews(nw, log, next));
+  const bk = bigOf(S.year); if (bk) steps.push(next => showBig(bk, log, next));
+  if (S.year >= 9) steps.push(next => showClimax(log, next));
   const ev = prepEvent();
   if (ev && ev.opts) steps.push(next => showEvChoice(ev, log, next));
   const run = () => steps.length ? steps.shift()(run) : settle(log);
@@ -3730,7 +3930,7 @@ function settle(log) {
 
   // 2. 活存、定存利息，債券與股票報酬
   if (S.debt > 0.5) S.everDebt = true;
-  const mkt = L.stk[0] + S.world.u[y] * (L.stk[1] - L.stk[0]), rS = mkt + S.holdBonus; const bonusUsed = S.holdBonus;
+  const mkt = (S.clx && S.clx[y] != null) ? S.clx[y] : L.stk[0] + S.world.u[y] * (L.stk[1] - L.stk[0]), rS = mkt + S.holdBonus; const bonusUsed = S.holdBonus;
   const hR = {}; HOLD_IDS.forEach(k => hR[k] = holdRet(k, y, mkt) + S.holdBonus + ((S.hAdj || {})[k] || 0));
   S.holdBonus = 0;
   const stock0 = S.stock, hold0 = {...S.hold}, hG = {};
@@ -3832,33 +4032,73 @@ function settle(log) {
 }
 
 function renderResult(R) {
-  const c = R.log.choice, h = S.hist[S.hist.length - 1], E = R.evOut;
+  const c = R.log.choice, h = S.hist[S.hist.length - 1], E = R.evOut, p = R.prev;
   const g = v => `<span class="${v < 0 ? 'neg' : 'pos'}">${signMoney(v)}</span>`;
   const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v);
-  const yb = (S.yearBadges || []).map(id => BADGES.find(b => b.id === id));
+  const yb = (S.yearBadges || []).map(id => BADGES.find(b => b.id === id)).filter(Boolean);
+  const strip = s => String(s || '').replace(/<[^>]+>/g, '');
+  /* 1. 今年的錢：收入 − 生活費 − 花掉 ± 投資 ± 其他 ＝ 總資產變化 */
+  const tot0 = p.cash + p.td + p.bond + p.stock - p.debt, dTot = h.total - tot0;
+  const spent = (R.amt.fun || 0) + (R.amt.ins || 0);
+  const inv = R.gC + R.gT + R.gB + R.gS - R.buyFee;
+  const other = dTot - (R.inc - R.liv - spent + inv);
+  const flow = [
+    ['💼', '收入', R.inc], ['🏠', '生活費', -R.liv], ['🛍', '享樂＋保險', -spent], ['📈', '投資賺賠', inv], ['🎲', '事件・其他', other]
+  ].filter(f => Math.round(f[2]) !== 0 || f[1] === '投資賺賠');
+  const fmax = Math.max(...flow.map(f => Math.abs(f[2])), 1);
+  /* 2. 狀態小卡 */
+  const stat = (i, n, a, b, inv2) => { const d = b - a, good = inv2 ? d < 0 : d > 0; return `<div class="rs-st"><span class="rs-si">${i}</span><small>${n}</small><b>${b}</b><em class="${d === 0 ? '' : good ? 'pos' : 'neg'}">${d === 0 ? '—' : (d > 0 ? '▲' : '▼') + Math.abs(d)}</em></div>`; };
+  /* 3. 今年發生的事：一行一件，點開看說明 */
+  const rows = [];
+  const row = (icon, title, tag, tagCls, body, open) => rows.push(`<details class="rs-row"${open ? ' open' : ''}><summary><span class="rs-ri">${icon}</span><span class="rs-rt">${title}</span>${tag ? `<span class="rs-tag ${tagCls || ''}">${tag}</span>` : ''}</summary><div class="rs-body">${body}</div></details>`);
+  if (c) row(c.card.icon, `抉擇卡：${c.card.title}`, c.good ? '✓ 較佳選擇' : '✗ 可以更好', c.good ? 'good' : 'bad', `<p>你選擇：<b>${c.pick}</b></p><p>${c.res}</p>${lesson(c.card.w, c.card.lesson)}`, !c.good);
+  const TAGN = {good:['穩健的選擇', 'good'], ok:['有得有失', ''], risky:['比較冒險', 'bad']};
+  if (R.log.clx) { const X = R.log.clx; row('🌋', `大行情：${X.head.replace(/^\S+\s/, '')}`, X.good === true ? '✓ 做得好' : X.good === false ? '✗ 可以更好' : X.big, X.good === true ? 'good' : X.good === false ? 'bad' : '', `<p><b>${X.big}</b></p>${X.pick ? `<p>你選擇：<b>${X.pick}</b></p>` : ''}<p>${X.res}</p>${lesson(16, X.lsn)}`, true); }
+  if (R.log.big) { const B = R.log.big, tg = TAGN[B.tag] || ['', '']; row(B.ev.i, `人生大事：${B.ev.t}`, tg[0], tg[1], `<p>你選擇：<b>${B.pick}</b></p><p>${B.res}</p>${lesson(15, B.lsn)}`, true); }
+  if (R.log.goal) row(goalOf(S).i, `目標卡：${R.log.goal.card.t}`, `目標 ${goalPct()}%`, '', `<p>你選擇：<b>${R.log.goal.pick}</b></p><p>${R.log.goal.res}</p>${R.log.goal.lsn ? lesson(0, R.log.goal.lsn) : ''}<div class="gprog"><i style="width:${goalPct()}%"></i><span>目標進度 ${goalPct()}%</span></div>`);
+  if (R.log.ta) row('📈', `技術分析：${R.log.ta.t}`, strip(R.log.ta.pick), '', `<p>你選擇：<b>${R.log.ta.pick}</b></p><p>${R.log.ta.res}</p>`);
+  if (R.log.pick) row('📊', '選股挑戰', '', '', `<p>${R.log.pick.res}</p>`);
+  if (R.log.rom) row('💞', `感情線：${R.log.rom.t}`, R.log.rom.pick ? strip(R.log.rom.pick).slice(0, 10) : '', 'love', `${R.log.rom.pick ? `<p>你選擇：<b>${R.log.rom.pick}</b></p>` : ''}<p>${R.log.rom.res}</p>${R.log.rom.lsn ? lesson(0, R.log.rom.lsn) : ''}`);
+  if (R.log.news) row('📰', `持股快訊：${hName(R.log.news.id)}`, '', '', `<p>${R.log.news.t}</p><p>${R.log.news.res}</p>`);
+  const A = R.actOut, aNet = (A.gain || 0) - (A.cost || 0);
+  row('📅', `完成：${A.list.map(a => `${a.i} ${a.n}`).join('、')}`, aNet ? signMoney(aNet) : '', aNet < 0 ? 'bad' : 'good',
+    `${(A.stories || []).map(t => `<p class="story">${t}</p>`).join('')}
+     <p>${[A.gain && `收入 ${signMoney(A.gain)}`, A.cost && `支出 ${signMoney(-A.cost)}`, A.hp && `健康 ${sgn(A.hp)}`, A.dh && `幸福 ${sgn(A.dh)}`, A.cr && `信用 +${A.cr}`].filter(Boolean).join('・')}</p>
+     ${A.notes.length ? `<p>${A.notes.join('；')}</p>` : ''}${A.pay ? `<p class="muted">${A.pay}</p>` : ''}
+     ${A.opp ? `<p class="muted">${tm('機會成本')}：沒選的事情裡，例如 ${A.opp}。</p>` : ''}${R.romOut.txt ? `<p>${R.romOut.txt}</p>` : ''}`);
+  const eNet = (E.gain || 0) - (E.cost || 0);
+  row(E.ev.icon, `事件：${E.ev.t}`, eNet ? signMoney(eNet) : (E.dh ? `幸福 ${sgn(E.dh)}` : ''), eNet < 0 || E.dh < 0 ? 'bad' : 'good',
+    `${E.pick ? `<p>你選擇：<b>${E.pick}</b></p>` : ''}<p>${E.txt}</p>${E.pay ? `<p class="muted">${E.pay}</p>` : ''}${E.lsn ? lesson(E.ev.w, E.lsn) : ''}`);
+  if (R.quizOut) row('❓', '快問快答', R.quizOut.right ? '答對 +$2,000' : '答錯', R.quizOut.right ? 'good' : 'bad', `<p>${R.quizOut.right ? '答對了，獎勵 $2,000、幸福值 +2。' : '這題答錯了，沒有獎勵。答案和解說在答題時的說明裡。'}</p>`);
+  if (R.debtInt) row('💳', '卡債利息', signMoney(-R.debtInt), 'bad', `<p>卡債${tm('循環利息')} ${(R.rate * 100).toFixed(1)}%（看信用分數）：今年付了 ${money(R.debtInt)}。先還卡債，比投資更划算！</p>`, true);
+  /* 4. 年底資產分布 */
+  const parts = [['活存', h.cash, KCOL.sav], ['定存', h.td, KCOL.dep], ['債券', h.bond, KCOL.bond], ['股票／ETF', h.stock, KCOL.stk]];
+  const psum = Math.max(parts.reduce((s, x) => s + Math.max(x[1], 0), 0), 1);
+
   $('#s-result').innerHTML = `
-  <div class="box">
-    <h2>第 ${R.y} 年 年度結算</h2>
-    <p>${lightSw(S.light)}${R.L.n}・${R.L.cb}・${esc(S.name)} ${ageOf(R.y)} 歲</p>
-    ${yb.length ? `<div class="year-badges"><b>🏅 本年解鎖徽章！</b><div class="badge-grid">${yb.map(b => `<div class="badge got shine"><div class="bicon">${b.i}</div><b>${b.n}</b><small>${b.d}</small></div>`).join('')}</div></div>` : ''}
-    ${c ? `<div class="card choice"><div class="ct"><span class="icon">${c.card.icon}</span>${c.card.title}${catTag(c.card.w)}</div>
-      <p class="mt">你選擇：<b>${c.pick}</b>　${c.good ? '<span class="pos">✓ 較佳選項</span>' : '<span class="neg">✗</span>'}</p><p>${c.res}</p>${lesson(c.card.w, c.card.lesson)}</div>` : ''}
-    ${R.log.goal ? `<div class="card goalcard"><div class="ct"><span class="icon">${goalOf(S).i}</span>目標卡：${R.log.goal.card.t}<span class="wk">${goalOf(S).n}</span></div>
-      <p class="mt">你選擇：<b>${R.log.goal.pick}</b></p><p>${R.log.goal.res}</p>${R.log.goal.lsn ? lesson(0, R.log.goal.lsn) : ''}<div class="gprog"><i style="width:${goalPct()}%"></i><span>目標進度 ${goalPct()}%</span></div></div>` : ''}
-    ${R.log.ta ? `<div class="card tacard"><div class="ct"><span class="icon">📈</span>技術分析：${R.log.ta.t}<span class="wk">技術分析</span></div><p class="mt">你選擇：<b>${R.log.ta.pick}</b></p><p>${R.log.ta.res}</p></div>` : ''}
-    ${R.log.pick ? `<div class="card tacard"><div class="ct"><span class="icon">📊</span>選股挑戰<span class="wk">財報</span></div><p class="mt">${R.log.pick.res}</p></div>` : ''}
-    ${R.log.rom ? `<div class="card romcard"><div class="ct"><span class="icon">💞</span>感情線：${R.log.rom.t}</div>${R.log.rom.pick ? `<p class="mt">你選擇：<b>${R.log.rom.pick}</b></p>` : ''}<p class="mt">${R.log.rom.res}</p>${R.log.rom.lsn ? lesson(0, R.log.rom.lsn) : ''}</div>` : ''}
-    ${R.log.news ? `<div class="card newscard"><div class="ct"><span class="icon">📰</span>持股快訊：${hIcon(R.log.news.id)} ${hName(R.log.news.id)}</div><p class="mt">${R.log.news.t}</p><p>${R.log.news.res}</p></div>` : ''}
-    <div class="card"><div class="ct"><span class="icon">📅</span>今年完成的事<span class="wk">機會成本</span></div>
-      <div class="act-list">${R.actOut.list.map(a => `<span>${a.i} ${a.n}</span>`).join('')}</div>
-      ${(R.actOut.stories || []).map(t => `<p class="story">${t}</p>`).join('')}
-      <p>${[R.actOut.gain && `收入 ${signMoney(R.actOut.gain)}`, R.actOut.cost && `支出 ${signMoney(-R.actOut.cost)}`, R.actOut.hp && `健康 ${R.actOut.hp > 0 ? '+' : '−'}${Math.abs(R.actOut.hp)}`, R.actOut.dh && `幸福 ${R.actOut.dh > 0 ? '+' : '−'}${Math.abs(R.actOut.dh)}`, R.actOut.cr && `信用 +${R.actOut.cr}`].filter(Boolean).join('・')}</p>
-      ${R.actOut.notes.length ? `<p>${R.actOut.notes.join('；')}</p>` : ''}${R.actOut.pay ? `<p class="muted">${R.actOut.pay}</p>` : ''}
-      ${R.actOut.opp ? `<p class="muted">${tm('機會成本')}：沒選的事情裡，例如 ${R.actOut.opp}。</p>` : ''}
-      ${R.romOut.txt ? `<p class="mt">${R.romOut.txt}</p>` : ''}</div>
-    <div class="card"><div class="ct"><span class="icon">${E.ev.icon}</span>事件卡：${E.ev.t}${catTag(E.ev.w)}</div>
-      ${E.pick ? `<p class="mt">你選擇：<b>${E.pick}</b></p>` : ''}<p class="mt">${E.txt}</p>${E.pay ? `<p class="muted">${E.pay}</p>` : ''}${E.lsn ? lesson(E.ev.w, E.lsn) : ''}</div>
-    <h3>💰 本年金額變化明細</h3>
+  <div class="box rs">
+    <div class="rs-head"><h2>第 ${R.y} 年結算</h2><span class="rs-sub">${lightSw(S.light)}${R.L.n}・${ageOf(R.y)} 歲</span></div>
+    ${yb.length ? `<div class="year-badges"><b>🏅 解鎖徽章：</b>${yb.map(b => `${b.i} ${b.n}`).join('、')}</div>` : ''}
+    <div class="rs-hero">
+      <small>💰 年底總資產</small>
+      <div class="rs-big" id="kv-total"></div>
+      <div class="rs-chg ${dTot >= 0 ? 'pos' : 'neg'}">${dTot >= 0 ? '比去年多了' : '比去年少了'} <b>${money(Math.abs(dTot))}</b></div>
+    </div>
+    ${typeof endForecast === 'function' ? endForecast() : ''}
+    <h3 class="rs-h3">今年的錢從哪裡來、到哪裡去？</h3>
+    <div class="rs-flow">${flow.map(f => `<div class="rs-f"><span class="rs-fl">${f[0]} ${f[1]}</span><div class="rs-ft"><i class="${f[2] < 0 ? 'out' : 'in'}" style="width:${Math.max(Math.abs(f[2]) / fmax * 100, 1.5)}%"></i></div><span class="rs-fv ${f[2] < 0 ? 'neg' : 'pos'}">${signMoney(f[2])}</span></div>`).join('')}
+      <div class="rs-f rs-sum"><span class="rs-fl">＝ 總資產變化</span><span></span><span class="rs-fv ${dTot < 0 ? 'neg' : 'pos'}">${signMoney(dTot)}</span></div></div>
+    <div class="rs-stats">${stat('💗', '幸福', p.happy, S.happy)}${stat('💪', '健康', p.health, S.health)}${stat('💳', '信用', p.credit, S.credit)}<div class="rs-st"><span class="rs-si">🧾</span><small>負債</small><b class="${h.debt > 0.5 ? 'neg' : ''}">${h.debt > 0.5 ? money(h.debt) : '沒有'}</b><em class="${h.debt > 0.5 ? 'neg' : 'pos'}">${h.debt > 0.5 ? '要先還' : '✓'}</em></div></div>
+    <h3 class="rs-h3">今年發生的事 <small class="muted">（點一下看說明）</small></h3>
+    <div class="rs-rows">${rows.join('')}</div>
+    <h3 class="rs-h3">錢放在哪裡？</h3>
+    <div class="rs-alloc">${parts.map(x => `<span style="width:${Math.max(x[1], 0) / psum * 100}%;background:${x[2]}"></span>`).join('')}</div>
+    <div class="rs-leg">${parts.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${money(x[1])}</b></span>`).join('')}</div>
+    <div class="row mt rs-next">
+      ${R.y < 10 ? `<button class="btn green big" onclick="goNext()">下一年 ▶</button>` : `<button class="btn green big" onclick="goEnd()">看結局 ★</button>`}
+    </div>
+    ${R.y < 10 ? '<p class="muted center">按「下一年」會自動存檔。</p>' : ''}
+    <details class="rs-more"><summary>📋 想看每一筆怎麼算？點這裡看完整明細</summary>
     <table>
       <tr><td>可支配所得（收入 ${money(R.inc)} − 生活費 ${money(R.liv)}）</td><td class="num">${money(R.disp)}</td></tr>
       ${KEYS.map(k => `<tr><td>　<span class="sw" style="background:${KCOL[k]}"></span>${KNAME[k]} ${R.a[k] || 0}%${k === 'ins' ? (R.insured ? ' <span class="pos">有保障</span>' : ' <span class="neg">沒保障</span>') : ''}</td><td class="num">${money(R.amt[k])}</td></tr>`).join('')}
@@ -3872,35 +4112,18 @@ function renderResult(R) {
       ${R.quizOut ? `<tr><td>❓ 快問快答${R.quizOut.right ? '答對獎勵' : '（答錯，沒有獎勵）'}</td><td class="num">${R.quizOut.right ? g(2000) : '—'}</td></tr>` : ''}
       ${E.gain ? `<tr><td>事件收入</td><td class="num">${g(E.gain)}</td></tr>` : ''}
       ${E.cost ? `<tr><td>事件支出</td><td class="num">${g(-E.cost)}</td></tr>` : ''}
-      ${R.debtInt ? `<tr><td>卡債${tm('循環利息')} ${(R.rate * 100).toFixed(1)}%（看信用分數）</td><td class="num">${g(-R.debtInt)}</td></tr>` : ''}
+      ${R.debtInt ? `<tr><td>卡債${tm('循環利息')} ${(R.rate * 100).toFixed(1)}%</td><td class="num">${g(-R.debtInt)}</td></tr>` : ''}
       ${R.repaid ? `<tr><td>用活存、定存自動還債</td><td class="num">${money(R.repaid)}</td></tr>` : ''}
       <tr><td>${tm('通貨膨脹', '通膨')} ${(R.L.cpi * 100).toFixed(1)}%：明年必要生活費</td><td class="num">${money(R.livOld)} → ${money(S.living)}</td></tr>
     </table>
-    <h3>📊 人生狀態</h3>
-    <div class="kv stats3">
-      <div>💗 幸福值<b>${R.prev.happy} → ${S.happy}</b><small>享樂 ${R.a.fun}%：${sgn(R.dhFun)}${E.dh ? `・事件 ${sgn(E.dh)}` : ''}${R.actOut.dh ? `・待辦 ${sgn(R.actOut.dh)}` : ''}${R.romOut.dh ? `・感情 ${sgn(R.romOut.dh)}` : ''}${R.dhDebt ? '・有負債 −5' : ''}${R.dhQuiz ? '・答對 +2' : ''}${(c && /幸福值/.test(c.res)) || R.log.goal || R.log.rom ? '・抉擇卡、目標卡、感情卡已先計入' : ''}</small></div>
-      <div>💪 ${tm('健康值')}<b>${R.prev.health} → ${S.health}</b><small>${R.hpRest > 0 ? '有休閒 +2' : R.hpRest < 0 ? '沒休息 −5' : '休閒普通 ±0'}${R.hpWork ? '・工作壓力 −4' : ''}${E.hp ? `・事件 ${sgn(E.hp)}` : ''}${R.actOut.hp ? `・待辦 ${sgn(R.actOut.hp)}` : ''}</small></div>
-      <div>💳 ${tm('信用分數')}<b>${R.prev.credit} → ${S.credit}</b><small>${R.crYear > 0 ? '沒有欠款 +15' : '有卡債 −40'}${E.cr ? `・事件 ${sgn(E.cr)}` : ''}${R.actOut.cr ? `・待辦 ${sgn(R.actOut.cr)}` : ''}${c && /信用分數/.test(c.res) ? '・抉擇卡已先計入' : ''}・明年循環利率 ${(cardRate() * 100).toFixed(1)}%</small></div>
-    </div>
-    <h3>📦 年底資產</h3>
-    <div class="kv">
-      <div><span class="sw" style="background:${KCOL.sav}"></span>活存<b id="kv-cash"></b></div>
-      <div><span class="sw" style="background:${KCOL.dep}"></span>定存<b id="kv-td"></b></div>
-      <div><span class="sw" style="background:${KCOL.bond}"></span>債券<b id="kv-bond"></b></div>
-      <div><span class="sw" style="background:${KCOL.stk}"></span>股票／ETF<b id="kv-stock"></b></div>
-      <div><span class="sw" style="background:#FF004D"></span>負債<b id="kv-debt"></b></div>
-      <div>總資產<b id="kv-total"></b></div>
-    </div>
-    <div class="row mt">
-      ${R.y < 10 ? `<button class="btn green big" onclick="goNext()">下一年 ▶</button>` : `<button class="btn green big" onclick="goEnd()">看結局 ★</button>`}
-    </div>
-    ${R.y < 10 ? '<p class="muted">按「下一年」會自動存檔。</p>' : ''}
+    <h3>狀態為什麼這樣變？</h3>
+    <p class="muted">💗 幸福 ${p.happy} → ${S.happy}：享樂 ${R.a.fun}% ${sgn(R.dhFun)}${E.dh ? `・事件 ${sgn(E.dh)}` : ''}${A.dh ? `・待辦 ${sgn(A.dh)}` : ''}${R.romOut.dh ? `・感情 ${sgn(R.romOut.dh)}` : ''}${R.dhDebt ? '・有負債 −5' : ''}${R.dhQuiz ? '・答對 +2' : ''}${(c && /幸福值/.test(c.res)) || R.log.goal || R.log.rom ? '・抉擇卡、目標卡、感情卡已先計入' : ''}</p>
+    <p class="muted">💪 ${tm('健康值')} ${p.health} → ${S.health}：${R.hpRest > 0 ? '有休閒 +2' : R.hpRest < 0 ? '沒休息 −5' : '休閒普通 ±0'}${R.hpWork ? '・工作壓力 −4' : ''}${E.hp ? `・事件 ${sgn(E.hp)}` : ''}${A.hp ? `・待辦 ${sgn(A.hp)}` : ''}</p>
+    <p class="muted">💳 ${tm('信用分數')} ${p.credit} → ${S.credit}：${R.crYear > 0 ? '沒有欠款 +15' : '有卡債 −40'}${E.cr ? `・事件 ${sgn(E.cr)}` : ''}${A.cr ? `・待辦 ${sgn(A.cr)}` : ''}・明年循環利率 ${(cardRate() * 100).toFixed(1)}%</p>
+    </details>
   </div>
-  <div class="box dark"><h3>資產變化</h3><canvas class="chart-cv"></canvas><div class="legend"></div></div>`;
-  const p = R.prev;
-  tick($('#kv-cash'), p.cash, h.cash, {delta:true}); tick($('#kv-td'), p.td, h.td, {delta:true}); tick($('#kv-bond'), p.bond, h.bond, {delta:true});
-  tick($('#kv-stock'), p.stock, h.stock, {delta:true}); tick($('#kv-debt'), p.debt, h.debt, {delta:true});
-  tick($('#kv-total'), p.cash + p.td + p.bond + p.stock - p.debt, h.total, {delta:true});
+  <div class="box dark"><h3>十年資產變化</h3><canvas class="chart-cv"></canvas><div class="legend"></div></div>`;
+  tick($('#kv-total'), tot0, h.total);
 }
 
 function goNext() {
@@ -3930,8 +4153,8 @@ function showGrad() {
       <p class="muted">${tm('生命週期')}改變，理財方式也要調整。之後的抉擇卡會出現${tm('融資')}和${tm('內線交易')}，小心！</p>
       <button class="btn green big mt" onclick="nextYear()">${lab}</button></div>`;
     show('s-grad');
-    drawSprite($('#gA'), S.gender, {mood:S.happy, phase:'grad'});
-    drawSprite($('#gB'), S.gender, {mood:S.happy, phase:P === 'grad' ? 'college' : 'work'});
+    drawSprite($('#gA'), S.gender, {mood:S.happy, phase:'grad', look:S.look});
+    drawSprite($('#gB'), S.gender, {mood:S.happy, phase:P === 'grad' ? 'college' : 'work', look:S.look});
   };
   if (S.path) return done();
   $('#s-grad').innerHTML = `<div class="box center">${head}
@@ -3939,8 +4162,8 @@ function showGrad() {
     <p class="muted">大四的準備決定你有哪些選擇：「國考補習」才能考公職、「準備研究所」才能考研究所；多讀書會提高錄取機率。</p>
     <div class="path-grid">${opts.map(o => `<button class="goal" onclick="pickPath('${o.k}')"><span class="gicon">${o.i}</span><b>${o.n}</b><small>${o.d}</small>${o.p < 1 ? `<small><b>錄取機率約 ${Math.round(o.p * 100)}%</b>（沒考上就先到企業上班）</small>` : ''}</button>`).join('')}</div></div>`;
   show('s-grad');
-  drawSprite($('#gA'), S.gender, {mood:S.happy, phase:'grad'});
-  drawSprite($('#gB'), S.gender, {mood:S.happy, phase:'work'});
+  drawSprite($('#gA'), S.gender, {mood:S.happy, phase:'grad', look:S.look});
+  drawSprite($('#gB'), S.gender, {mood:S.happy, phase:'work', look:S.look});
   window.pickPath = k => { const r = choosePath(k); BGM.sfx(r.ok || k === 'corp' ? 'up' : 'lose'); if (r.ok || k === 'corp') coinBurst(16); flushBadges(300); done(); };
 }
 
@@ -4110,7 +4333,7 @@ function renderEnd(e = computeEnding()) {
 function addRank(e) {
   const list = readJSON(RANK_KEY, []);
   const gl = goalOf(S);
-  list.push({name:S.name, g:S.gender, risk:S.risk, grade:e.grade, score:e.score, total:Math.round(e.tot), date:new Date().toLocaleDateString('zh-TW'), happy:S.happy, code:S.world.code, mode:S.mode, goal:gl ? gl.i : '', goalOk:!!(gl && gl.ok(S))});
+  list.push({name:S.name, g:S.gender, look:S.look, risk:S.risk, grade:e.grade, score:e.score, total:Math.round(e.tot), date:new Date().toLocaleDateString('zh-TW'), happy:S.happy, code:S.world.code, mode:S.mode, goal:gl ? gl.i : '', goalOk:!!(gl && gl.ok(S))});
   list.sort((a, b) => b.score - a.score);
   writeJSON(RANK_KEY, list.slice(0, 50));            // 保留 50 筆，畫面依代碼篩選後顯示前 10 名
 }
@@ -4133,7 +4356,7 @@ function showRank(filter = rankFilter) {
     ${all.length ? `<button class="btn small red" onclick="confirmBox('確定要清除排行榜？清除後無法復原。',()=>{writeJSON(RANK_KEY,[]);showRank('');},'清除')">清除排行榜</button>` : ''}</div>
   </div>`;
   show('s-rank');
-  list.forEach((r, i) => drawSprite($('#rk' + i), r.g || 'm', {mood:r.happy ?? 60, phase:'work'}));
+  list.forEach((r, i) => drawSprite($('#rk' + i), r.g || 'm', {mood:r.happy ?? 60, phase:'work', look:r.look}));
 }
 
 /* =====================================================
@@ -4231,7 +4454,7 @@ function showLoad() {
     <div class="row"><button class="btn gray" onclick="show('s-title')">◀ 返回</button><button class="btn green" onclick="importCode()">匯入並繼續</button></div>
   </div>`;
   show('s-load');
-  slots.forEach((x, i) => x && drawSprite($('#sl' + i), x.s.gender, {mood:x.s.happy, phase:isWork(Math.max(x.s.year, 1)) ? 'work' : 'college'}));
+  slots.forEach((x, i) => x && drawSprite($('#sl' + i), x.s.gender, {mood:x.s.happy, phase:isWork(Math.max(x.s.year, 1)) ? 'work' : 'college', look:x.s.look}));
 }
 function migrate(st) {                         // 舊版（v0.6 以前）存檔沒有景氣代碼，補上
   if (!st.world) { st.world = genWorld(randCode()); st.lightHist.forEach((l, i) => { if (l !== undefined && l !== null) st.world.light[i] = l; }); }
@@ -4510,6 +4733,919 @@ show('s-title');
 </script>
 <script>
 /* =====================================================
+   v1.9 後期更好玩：結局預告、人生大事件、新投資工具、最後兩年大行情
+===================================================== */
+/* 用景氣代碼產生固定的亂數（同代碼＝同結果，課堂模式全班一樣） */
+function xr(y, key) {
+  let h = (parseInt(S.world.code, 10) || 1) * 2654435761 >>> 0;
+  for (const ch of String(key) + ':' + y) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return mulberry32(h)();
+}
+
+/* ---------- 1. 結局預告＋升級目標 ---------- */
+function endForecast() {
+  const e = computeEnding(S), y = S.year, left = 10 - y, cut = GRADE_CUT;
+  const order = ['D', 'C', 'B', 'A', 'S'], nextG = order[order.indexOf(e.grade) + 1];
+  const need = nextG ? cut[nextG] - e.score : 0;
+  const tips = [];
+  const ef = S.living / 2 - (S.cash + (S.td || 0));
+  if (S.debt > 0.5) tips.push([40, `💳 先還清卡債（${money(S.debt)}）`, '+30 分，信用也會回升']);
+  if (ef > 0) tips.push([30, `👛 活存＋定存再多 ${money(ef)}（6 個月生活費）`, '+20 分']);
+  const gl = goalOf(S); if (gl && !gl.ok(S)) tips.push([25, `${gl.i} 完成目標「${gl.n}」（進度 ${goalPct()}%）`, `+${GOAL_BONUS} 分`]);
+  if ((S.bothYears || 0) < 7 && (S.bothYears || 0) + left >= 7) tips.push([18, `🧺 債券和股票都要有投資（還要 ${7 - (S.bothYears || 0)} 年）`, '+10 分']);
+  if ((S.health ?? 80) < 30) tips.push([28, '💪 健康值太低！多休息、運動，拉回 30 以上', '低於 30 會 −10 分']);
+  if ((S.health ?? 80) < 80 && (S.health ?? 80) >= 55) tips.push([15, '💪 健康值拉到 80（運動、睡飽）', '+10 分']);
+  if ((S.credit ?? 500) < 700 && (700 - S.credit) <= 15 * left + 10) tips.push([12, '💳 信用分數到 700（每年不欠款 +15）', '+10 分']);
+  if (S.happy < 40) tips.push([20, '💗 幸福值別低於 30（享樂消費多一點）', '低於 30 會 −20 分']);
+  if (S.insuredYears === y && left > 0) tips.push([8, '🛡 每年保險都要有保障，撐到第 10 年', '+10 分']);
+  tips.sort((a, b) => b[0] - a[0]);
+  const show = tips.slice(0, 2);
+  const gName = {S:'理財大師', A:'理財高手', B:'穩健前進', C:'還在學習', D:'重新出發'};
+  return `<div class="fc">
+    <div class="fc-l"><small>${y < 10 ? '🔮 如果現在結束' : '🔮 最終預估'}</small><div class="fc-g g-${e.grade}">${e.grade}</div><small>${gName[e.grade]}・${e.score} 分</small></div>
+    <div class="fc-r">${nextG ? `<div class="fc-need">再 <b>${need}</b> 分升 <b>${nextG}</b> 級</div><div class="fc-bar"><i style="width:${Math.max(4, Math.min(100, 100 - need / Math.max(cut[nextG] - (cut[e.grade] || 0), 1) * 100))}%"></i></div>` : '<div class="fc-need">🏆 已經是最高等級！守住它</div>'}
+      ${y < 10 && show.length ? `<div class="fc-tips">${show.map(t => `<div>${t[1]}<span>${t[2]}</span></div>`).join('')}</div>` : ''}
+      ${y < 10 ? '<small class="muted">另外：總資產每多 1 萬元 +1 分</small>' : ''}</div></div>`;
+}
+
+/* ---------- 2. 人生大事件（第 6～8 年各一件） ---------- */
+const BIG = {
+  car:{t:'要買車嗎？', i:'🚗', w:15, ok:() => true,
+    d:() => `同事都開車上班，你也開始心動。業務說：「新車 60 萬，頭期 10 萬，每月只要 6,000！」`,
+    opts:[
+      {t:'A. 貸款買新車（頭期 10 萬，之後每月 6,000）', tag:'risky', fn:() => { const p = pay(100000); S.living += 72000; S.happy += 10; S.car = 'new'; return {res:`開新車上班很有面子，幸福值 +10。不過每月車貸、保險、油錢加起來，必要生活費每年多 ${money(72000)}。<br><span class="muted">${p}</span>`, lsn:'車子一買就開始折舊，車貸、保險、油錢、停車費是每個月的固定支出。買車前先算「總持有成本」。'}; }},
+      {t:'B. 買二手小車（現金 15 萬，每月油錢保養 1,500）', tag:'ok', fn:() => { const p = pay(150000); S.living += 18000; S.happy += 6; S.car = 'used'; return {res:`二手車便宜很多，幸福值 +6，必要生活費每年多 ${money(18000)}。<br><span class="muted">${p}</span>`, lsn:'買二手車要找可信任的車行或請人驗車，避免買到「檸檬車」（資訊不對稱）。'}; }},
+      {t:'C. 繼續騎機車、搭捷運，把錢拿去投資', tag:'good', fn:() => { S.happy -= 2; return {res:'通勤辛苦一點，幸福值 −2。但每月省下的錢可以繼續定期定額。', lsn:'如果每月省下 6,000 元投資，年報酬 6%，10 年後大約是 98 萬（複利的力量）。'}; }}
+    ]},
+  home:{t:'要搬家嗎？', i:'🏠', w:15, ok:() => true,
+    d:() => `租約到期了。房東要漲房租，朋友推薦一間新大樓套房。<br><span class="muted">順便算一下：如果想買房，一間 1,200 萬的房子頭期款 2 成就要 240 萬，你現在總資產 ${money(total())}。</span>`,
+    opts:[
+      {t:'A. 搬到新大樓套房（房租每月多 6,000）', tag:'risky', fn:() => { S.living += 72000; S.happy += 6; S.health = clamp(S.health + 3, 0, 100); return {res:`離公司近、有健身房，幸福值 +6、健康 +3。必要生活費每年多 ${money(72000)}。`, lsn:'房租是最大的固定支出，一般建議不要超過收入的 1/3。'}; }},
+      {t:'B. 接受小漲價，繼續住（每月多 1,000）', tag:'ok', fn:() => { S.living += 12000; return {res:`省去搬家的麻煩，必要生活費每年多 ${money(12000)}。`, lsn:'通膨會讓房租、物價慢慢上漲，所以薪水和投資報酬都要跑贏通膨。'}; }},
+      {t:'C. 搬回家住，每月給爸媽 5,000', tag:'good', fn:() => { const cut = Math.min(Math.max(S.living - 150000, 0), 96000); S.living -= cut; S.happy -= 4; return {res:`通勤變遠、自由少了一點，幸福值 −4。但必要生活費每年少 ${money(cut)}，可以多存頭期款。`, lsn:'很多人先住家裡存錢，等存到頭期款再買房。房價所得比越高，存頭期款就要越久。'}; }}
+    ]},
+  friend:{t:'好朋友來借錢', i:'🤝', w:15, ok:() => true,
+    d:() => `高中好朋友說創業周轉不靈，想跟你借 10 萬，「半年內一定還」。`,
+    opts:[
+      {t:'A. 全部借他 10 萬', tag:'risky', fn:() => { const p = pay(100000), back = xr(S.year, 'friend') < .4 ? 100000 : 30000; S.cash += back; S.happy -= back < 100000 ? 5 : 0; return {res:back === 100000 ? `他真的半年內還清了，還請你吃飯。<br><span class="muted">${p}</span>` : `一年過去，他只還了 3 萬，之後就很少聯絡了。損失 7 萬，幸福值 −5。<br><span class="muted">${p}</span>`, lsn:'借錢給別人前先想：這筆錢拿不回來，我可以接受嗎？'}; }},
+      {t:'B. 只借能接受拿不回來的 1 萬', tag:'good', fn:() => { const p = pay(10000); S.happy += 2; return {res:`你借他 1 萬，說不用急著還。朋友很感謝，幸福值 +2。<br><span class="muted">${p}</span>`, lsn:'只借「就算拿不回來也沒關係」的金額，錢和友情都比較不會受傷。'}; }},
+      {t:'C. 婉拒，幫他介紹創業貸款', tag:'ok', fn:() => { S.happy -= 2; return {res:'朋友有點失望，幸福值 −2，但他後來申請到青年創業貸款。', lsn:'政府和銀行有青年創業貸款，利率比民間借款低很多。'}; }}
+    ]},
+  career:{t:'職涯的十字路口', i:'💼', w:15, ok:() => isWork(S.year) && !gradYears(S.year),
+    d:() => S.path === 'gov' ? '長官鼓勵你參加升等考試，要補習 3 個月（學費 3 萬）。' : S.path === 'biz' ? '店裡生意不錯，房東問你要不要租下隔壁，開第二家分店（要投入 30 萬）。' : '獵頭打電話來：另一家公司願意加薪 15%，但聽說常常加班。',
+    opts:[
+      {t:'A. 拚了！', tag:'risky', fn:() => {
+        if (S.path === 'gov') { const p = pay(30000); S.salary = Math.round(S.salary * 1.08); S.health = clamp(S.health - 3, 0, 100); return {res:`考上升等，月薪變 ${money(S.salary)}。準備考試很累，健康 −3。<br><span class="muted">${p}</span>`, lsn:'投資自己（進修、證照）也是一種投資，報酬是未來更高的收入。'}; }
+        if (S.path === 'biz') { const p = pay(300000), ok = S.light <= 2; S.salary = Math.round(S.salary * (ok ? 1.3 : 1.05)); S.health = clamp(S.health - 5, 0, 100); return {res:`${ok ? '景氣不錯，分店生意很好' : '景氣轉冷，分店客人不多'}，每月營收變 ${money(S.salary)}。兩頭跑很累，健康 −5。<br><span class="muted">${p}</span>`, lsn:'擴張要看景氣：景氣好時擴張容易成功，景氣差時固定成本會變成壓力。'}; }
+        S.salary = Math.round(S.salary * 1.15); S.health = clamp(S.health - 6, 0, 100); S.happy -= 2; return {res:`跳槽成功，月薪變 ${money(S.salary)}。但加班變多，健康 −6、幸福值 −2。`, lsn:'加薪很重要，但也要算進健康和時間的代價。'}; }},
+      {t:'B. 維持現狀，穩穩來', tag:'ok', fn:() => { S.happy += 3; return {res:'工作和生活保持平衡，幸福值 +3。', lsn:'穩定也是一種選擇，重點是知道自己為什麼這樣選。'}; }},
+      {t:'C. 下班去進修（學費 6 萬，加薪 8%）', tag:'good', fn:() => { const p = pay(60000); S.salary = Math.round(S.salary * 1.08); S.health = clamp(S.health - 3, 0, 100); return {res:`拿到證照，月薪變 ${money(S.salary)}，健康 −3。<br><span class="muted">${p}</span>`, lsn:'投資自己也是投資：學費是成本，未來的加薪是報酬。'}; }}
+    ]},
+  wedding:{t:'婚禮要怎麼辦？', i:'💒', w:15, ok:() => S.rom && S.rom.st === 'married',
+    d:() => `你和${esc(S.rom.name || '另一半')}決定辦婚禮。親戚說：「婚宴一定要辦大一點才有面子！」`,
+    opts:[
+      {t:'A. 辦 30 桌豪華婚宴（60 萬，禮金約收回 35 萬）', tag:'risky', fn:() => { const p = pay(600000); S.cash += 350000; S.happy += 10; return {res:`婚宴很風光，幸福值 +10，扣掉禮金淨花 25 萬。<br><span class="muted">${p}</span>`, lsn:'大筆支出前先做預算，也要和另一半討論金錢觀。'}; }},
+      {t:'B. 小型婚禮請親友（15 萬，禮金約 10 萬）', tag:'ok', fn:() => { const p = pay(150000); S.cash += 100000; S.happy += 7; return {res:`溫馨的小婚禮，幸福值 +7，淨花 5 萬。<br><span class="muted">${p}</span>`, lsn:'把錢花在自己真正在乎的地方。'}; }},
+      {t:'C. 登記結婚＋蜜月旅行（8 萬）', tag:'good', fn:() => { const p = pay(80000); S.happy += 6; return {res:`兩個人去旅行，幸福值 +6。<br><span class="muted">${p}</span>`, lsn:'省下的錢可以當作兩個人的緊急預備金或買房基金。'}; }}
+    ]}
+};
+const BIG_YEARS = [6, 7, 8];
+function bigOf(y) {
+  if (!BIG_YEARS.includes(y)) return null;
+  S.bigUsed = S.bigUsed || [];
+  const done = (S.bigLog || []).find(x => x.y === y); if (done) return null;
+  if (y === 8 && BIG.wedding.ok() && !S.bigUsed.includes('wedding')) return 'wedding';
+  const pool = ['car', 'home', 'friend', 'career'].map(k => [k, xr(1, 'big' + k)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  return pool.find(k => !S.bigUsed.includes(k) && BIG[k].ok()) || null;
+}
+function showBig(key, log, next) {
+  const ev = BIG[key];
+  const bg = modal(`<div class="card bigcard"><div class="ct"><span class="icon">${ev.i}</span>人生大事：${ev.t}<span class="wk">個人理財</span></div>
+    <p class="mt">${ev.d()}</p></div>
+    <div id="bigOpts">${ev.opts.map((o, i) => `<button class="btn opt ${['', 'blue', 'pink'][i]}" data-i="${i}">${o.t}</button>`).join('')}</div>`, [], {locked:true});
+  BGM.sfx('light');
+  bg.querySelectorAll('#bigOpts .btn').forEach(b => b.onclick = () => {
+    const o = ev.opts[+b.dataset.i], r = o.fn();
+    S.happy = clamp(S.happy, 0, 100);
+    S.bigUsed.push(key); (S.bigLog = S.bigLog || []).push({y:S.year, k:key, t:ev.t, pick:o.t, tag:o.tag});
+    log.big = {ev, key, pick:o.t, tag:o.tag, res:r.res, lsn:r.lsn};
+    bg.remove(); next();
+  });
+}
+
+/* ---------- 3. 出社會後解鎖新投資工具 ---------- */
+HOLD_IDS.push('us', 'reit');
+HOLD.us = {n:'美股 ETF', i:'🇺🇸', etf:true, ind:'ETF', d:'一次買進美國 500 家大公司，用美元計價：除了股價漲跌，還有匯率風險（台幣升值時換回來會變少）', unlockY:6};
+HOLD.reit = {n:'REITs', i:'🏢', etf:true, ind:'不動產', d:'不動產投資信託：大家一起出錢買辦公大樓、商場收租金，每年配息約 4～5%；升息時價格容易下跌', unlockY:8};
+Object.defineProperty(HOLD.us, 'tag', {get:() => (S && S.year === 6 ? '🆕 ' : '') + '分散到美國・有匯率風險'});
+Object.defineProperty(HOLD.reit, 'tag', {get:() => (S && S.year === 8 ? '🆕 ' : '') + '收租配息・怕升息'});
+const holdOpen = k => !HOLD[k].unlockY || (S && S.year >= HOLD[k].unlockY);
+const _holdRet = holdRet;
+holdRet = function (id, y, mkt) {
+  if (id === 'us') { const n = xr(y, 'us') - .5, fx = (xr(y, 'fx') - .5) * .10; return (1 + .45 * mkt + .045 + n * .20) * (1 + fx) - 1; }
+  if (id === 'reit') { const li = S.world.light[y], n = xr(y, 'reit') - .5; return .045 + (li <= 1 ? -.07 : li >= 3 ? .05 : 0) + .3 * mkt + n * .06; }
+  return _holdRet(id, y, mkt);
+};
+HNEWS.us = [
+  {t:'台幣大幅升值，美股 ETF 換回台幣少了 6%', pre:-.06, after:.03, best:['hold', 'add'], why:'買海外資產要承擔匯率風險：台幣升值，美元資產換回台幣就變少。匯率有升有貶，長期持有不必為了匯率恐慌賣出。'},
+  {t:'美國科技股大漲，美股 ETF 一個月漲 8%', pre:.08, after:-.02, best:['hold'], why:'漲多了不代表要追高加碼，也不用急著賣，照原本的配置就好。'}];
+HNEWS.reit = [
+  {t:'央行升息，REITs 價格下跌 7%', pre:-.07, after:-.03, best:['hold', 'sell'], why:'REITs 和債券一樣怕升息：利率上升時，收租的報酬相對變得沒那麼吸引人。'},
+  {t:'REITs 發放年度配息 4.5%', pre:-.045, cash:.045, after:.02, best:['hold'], why:'配息時價格會先扣掉配息，總資產其實沒變。REITs 適合想要穩定現金流的人。'}];
+
+/* ---------- 4. 最後兩年大行情 ---------- */
+function clxType() { return S.world.light[9] <= 1 ? 'bubble' : 'crash'; }
+function showClimax(log, next) {
+  const y = S.year, type = clxType(), had = S.stock;
+  S.clx = S.clx || {};
+  let head, body, opts, big;
+  if (type === 'crash' && y === 9) {
+    scaleStock(.70); S.bond *= 1.04; S.clx[9] = 0; S.clx[10] = .28;
+    head = '📉 金融海嘯！全球股市崩盤'; big = '大盤半年跌了 30%';
+    body = `新聞每天都在報「股市崩盤」，你的股票／ETF 從 ${money(had)} 變成 <b>${money(S.stock)}</b>。債券因為大家避險，反而漲了 4%。`;
+    opts = [['sell', 'A. 太可怕了，全部賣掉'], ['hold', 'B. 照原計畫續抱'], ['add', 'C. 跳樓大拍賣！用活存加碼']];
+  } else if (type === 'bubble' && y === 9) {
+    scaleStock(1.25); S.clx[9] = .03;
+    head = '🚀 全民瘋股市！'; big = '大盤半年漲了 25%';
+    body = `計程車司機、阿嬤都在聊股票，新聞說「這次不一樣」。你的股票／ETF 從 ${money(had)} 變成 <b>${money(S.stock)}</b>。`;
+    opts = [['sell', 'A. 獲利了結一半'], ['hold', 'B. 續抱，讓獲利繼續跑'], ['add', 'C. 再用活存加碼']];
+  } else if (type === 'bubble' && y === 10) {
+    scaleStock(.70); S.bond *= 1.03; S.clx[10] = .02;
+    head = '💥 泡沫破裂！股市暴跌'; big = '大盤半年跌了 30%';
+    body = `去年的狂熱結束了，你的股票／ETF 從 ${money(had)} 變成 <b>${money(S.stock)}</b>。這是最後一年，要怎麼做？`;
+    opts = [['sell', 'A. 認賠，全部賣掉'], ['hold', 'B. 續抱'], ['add', 'C. 用活存加碼']];
+  } else {   // 股災隔年：反彈
+    head = '📈 市場 V 型反彈！'; big = '大盤今年漲 28%';
+    const p = (S.clxLog || []).find(x => x.y === 9);
+    body = `去年崩盤之後，經濟慢慢復甦，股市大反彈。${p ? `去年你選擇「${p.label}」。` : ''}${S.stock > 1 ? `你還有 ${money(S.stock)} 的股票／ETF，會吃到這波反彈（年底結算）。` : '你手上已經沒有股票，這波反彈和你沒有關係了。'}`;
+    opts = [['ok', '繼續 ▶']];
+  }
+  const add = Math.floor(Math.max(S.cash, 0) * .5 / 1000) * 1000;
+  const bg = modal(`<div class="clx clx-${type}"><div class="clx-head">${head}</div><div class="clx-big">${big}</div><p>${body}</p></div>
+    <div id="clxOpts">${opts.map(([k, t], i) => `<button class="btn opt ${['red', 'blue', 'green'][i] || 'green'}" data-k="${k}" ${k === 'add' && (add < 1000) ? 'disabled' : ''}>${t}${k === 'add' ? (add >= 1000 ? `（${money(add)}）` : '（活存不夠）') : ''}</button>`).join('')}</div>`, [], {locked:true});
+  BGM.sfx(big.includes('跌') ? 'lose' : 'up');
+  bg.querySelectorAll('#clxOpts .btn').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, label = b.textContent.replace(/（.*）/, '').replace(/^[A-C]\.\s*/, '');
+    let res = '', good = null, lsn = '';
+    if (k === 'sell') { const part = type === 'bubble' && y === 9 ? S.stock / 2 : S.stock, r = sellStock(part); S.cash += r.net; res = `賣出 ${money(part)}，拿回 ${money(r.net)} 放進活存。`; }
+    else if (k === 'add') { S.cash -= add; S.fees += add * FEE; S.investIn += add; addStock(add * (1 - FEE)); res = `用活存加碼 ${money(add)}。`; }
+    else if (k === 'hold') res = '你決定續抱。';
+    if (type === 'crash' && y === 9) { good = k !== 'sell'; lsn = '崩盤時恐慌賣出，等於把帳面虧損變成真的虧損，還會錯過之後的反彈。分散投資、留好緊急預備金，才不會被迫賣在最低點。'; if (good && had > 1) unlock('crashcalm'); }
+    else if (type === 'bubble' && y === 9) { good = k === 'sell'; lsn = '「人人都在賺錢」常常是泡沫的訊號（紅燈要減碼）。漲多時分批獲利了結、把錢放回債券和定存，就是資產配置的再平衡。'; if (good && had > 1) unlock('bubble'); }
+    else if (type === 'bubble' && y === 10) { good = k !== 'sell'; lsn = '泡沫破裂時，有分散到債券、定存的人受傷最小。這就是為什麼不要把所有的錢都押在股票上。'; }
+    else lsn = '股市長期來看會隨經濟成長，但短期可能大起大落。能撐過波動的人，才能拿到長期報酬。';
+    (S.clxLog = S.clxLog || []).push({y, k, label, good});
+    log.clx = {head, big, pick:k === 'ok' ? '' : label, good, res, lsn};
+    bg.remove(); next();
+  });
+}
+BADGES.push({id:'crashcalm', i:'🧘', n:'崩盤不慌', d:'金融海嘯時沒有恐慌賣出', w:16},
+            {id:'bubble', i:'🫧', n:'泡沫逃生', d:'全民瘋股市時獲利了結', w:16});
+
+/* ---------- 新聞頁：倒數、解鎖、大事預告 ---------- */
+const _renderNews = renderNews;
+renderNews = function (prev) {
+  _renderNews.apply(this, arguments);
+  const y = S.year, out = [];
+  if (y === 9) out.push(['clx', '⏳ 倒數 2 年！', '市場傳出大行情的消息，今年要特別注意你的股票。']);
+  if (y === 10) out.push(['clx', '🏁 最後一年！', clxType() === 'crash' ? '去年崩盤之後，市場會怎麼走？最後衝刺吧！' : '去年股市很瘋狂，今年會繼續漲嗎？最後衝刺吧！']);
+  if (y === 6) out.push(['new', '🆕 解鎖新投資工具：美股 ETF 🇺🇸', '可以把錢分散到美國，但要承擔匯率風險。在年度分配的股票區勾選。']);
+  if (y === 8) out.push(['new', '🆕 解鎖新投資工具：REITs 🏢', '大家一起出錢買大樓收租金，配息穩定，但怕升息。']);
+  if (BIG_YEARS.includes(y)) out.push(['big', '📌 今年有人生大事要決定', '分配完錢之後，會遇到一個影響很大的選擇。']);
+  if (!out.length) return;
+  const mast = document.querySelector('#s-news .mast');
+  if (mast) mast.insertAdjacentHTML('afterend', out.map(([c, t, d]) => `<div class="nbanner nb-${c}"><b>${t}</b><span>${d}</span></div>`).join(''));
+};
+</script>
+<script>
+/* =====================================================
+   v2.0 快問快答換成課堂三次測驗（Kahoot）的題目，共 72 題、四選一
+   a[0] 是正確答案，顯示時會打亂
+===================================================== */
+CAT[8] = '基金';
+QBANK.splice(0, QBANK.length,
+  /* ---------- 第一次測驗：金融體系、經濟指標、匯率、聯準會 ---------- */
+  {w:2, q:'直接金融和間接金融最關鍵的差別是什麼？', a:['利得與風險是由誰直接承受', '是否透過網路交易', '籌到的金額大小', '政府是否參與其中'], ex:'直接金融是投資人直接承受利得與風險（例如買股票）；間接金融由銀行等中介機構承擔（例如存款）。'},
+  {w:2, q:'「將風險從承擔能力較差者，移轉給承擔能力較佳者」是金融體系的哪項功能？', a:['重新分配風險', '促進資本形成', '分散風險', '創造流動性'], ex:'把風險交給比較承擔得起的人（例如保險公司），就是重新分配風險。'},
+  {w:2, q:'關於逆選擇與道德風險發生時機，下列何者正確？', a:['逆選擇發生在交易前，道德風險發生在交易後', '逆選擇發生在交易後，道德風險發生在交易前', '兩者都發生在交易前', '兩者都發生在交易後'], ex:'逆選擇是交易前的資訊不對稱（挑到爛車）；道德風險是交易後行為改變（有保險就不小心）。'},
+  {w:2, q:'買保險時，保險公司要問你很多問題，主要與下列哪個原則有關？', a:['最大誠信原則', '邊際效用遞減', '創造流動性原則', '分散風險原則'], ex:'投保時要誠實告知健康等狀況，這是保險的最大誠信原則，用來減少逆選擇。'},
+  {w:2, q:'「有保險，所以選擇比較昂貴、但效果只好一點點的醫療方案」，比較接近哪一種問題？', a:['事後道德危險', '逆選擇', '事前道德危險', '資訊對稱'], ex:'事情發生後，因為有保險就選比較貴的方案，是事後道德危險。'},
+  {w:3, q:'飲料店老闆買了一台新的封膜機，在 GDP＝C＋I＋G＋NX 中屬於哪一項？', a:['I 投資', 'C 消費', 'G 政府購買', 'NX 淨出口'], ex:'企業買機器設備是為了生產，屬於投資（I）。'},
+  {w:3, q:'排除物價變動後，用來觀察「真實經濟成長」的是哪一個？', a:['實質 GDP', '名目 GDP', '匯率', 'CPI'], ex:'名目 GDP 會受物價影響；扣掉物價變動後的實質 GDP，才是真正的經濟成長。'},
+  {w:3, q:'國際油價大漲，使運輸與生產成本上升，較接近哪一種通膨？', a:['成本推動型', '需求拉動型', '通縮', '都不是'], ex:'成本上升推高物價是成本推動型；大家搶著買推高物價是需求拉動型。'},
+  {w:3, q:'當通膨太高時，央行通常可能採取什麼做法？', a:['升息', '降息', '一定發現金', '一定降稅'], ex:'升息讓借錢變貴、存錢變划算，可以降低消費和投資，讓物價降溫。'},
+  {w:3, q:'物價一直下跌，大家都想「再等等會更便宜」，長期下來最可能發生什麼事？', a:['企業收入下降、開始裁員', '消費增加、景氣變熱', '工作機會增加', '投資大幅增加'], ex:'通縮讓大家延後消費，企業賣不出東西、收入下降，最後可能裁員。'},
+  {w:4, q:'下列何者「不是」央行調控匯率的三種方式之一？', a:['調整股票的漲跌幅限制', '外匯管制', '直接買賣貨幣', '簽訂貨幣互換協議'], ex:'央行可以外匯管制、直接買賣貨幣、簽貨幣互換協議；股票漲跌幅和匯率調控無關。'},
+  {w:4, q:'M1B 年增率由下往上穿越 M2 年增率，課堂上常稱為什麼？', a:['黃金交叉', '死亡交叉', '利空出盡', '價差'], ex:'M1B 上穿 M2 代表活期資金變多、可能流入股市，稱為黃金交叉。'},
+  {w:4, q:'USD/TWD 由 32 變成 30，代表什麼？', a:['美元貶值、台幣升值', '美元升值、台幣貶值', '兩者都升值', '無法判斷'], ex:'1 美元能換的台幣從 32 元變 30 元，美元變薄、台幣變大，就是台幣升值。'},
+  {w:4, q:'外匯市場和股票市場相比，下列何者正確？', a:['外匯沒有集中交易所，買賣雙方直接談（OTC、去中心化）', '外匯市場只有一家官方交易所', '外匯交易一定要經過政府撮合', '外匯市場和股市一樣有漲跌停限制'], ex:'外匯市場是店頭市場（OTC），由銀行之間直接交易，沒有集中交易所。'},
+  {w:4, q:'台幣貶值時，下列哪一種公司「可能」相對受益？', a:['主要收美元、成本多為台幣的出口商', '大量進口美元原料的企業', '只在台灣用台幣收付的公司', '所有公司都受益'], ex:'台幣貶值時，收到的美元能換到更多台幣，出口商相對受益；進口商成本反而變高。'},
+  {w:4, q:'企業使用「遠期外匯合約」，最主要是為了什麼？', a:['降低未來匯率的不確定性', '操縱 Fixing 匯率', '確保一定獲利', '放大槓桿'], ex:'先約定未來的匯率，就不怕匯率變動，這是避險，不是為了賺錢。'},
+  {w:5, q:'1907 年金融恐慌對美國金融制度最大的影響是什麼？', a:['讓市場意識到銀行恐慌時，需要一個中央機構來穩定金融體系', '促使美國取消所有私人銀行', '使美元立刻取代黃金成為全球唯一儲備貨幣', '讓 FOMC 立即開始每月開會'], ex:'1907 年恐慌之後，美國在 1913 年成立聯準會（Fed），作為穩定金融的中央銀行。'},
+  {w:5, q:'FOMC「點陣圖」（Dot Plot）上的每一個點，代表什麼意思？', a:['Fed 官員對未來政策利率的預測', '市場投資人對升降息的押注機率', 'Fed 已經確定、一定會執行的利率承諾', '銀行實際對客戶收取的放款利率'], ex:'每個點是一位 FOMC 官員預測的未來利率，是預測，不是承諾。'},
+  {w:5, q:'Fed 的「雙重目標」通常指哪兩項？', a:['穩定物價與最大就業', '股市上漲與美元升值', '經常帳順差與政府預算平衡', '降低房價與提高企業獲利'], ex:'聯準會的雙重目標是物價穩定和充分就業。'},
+  {w:5, q:'2008 年雷曼兄弟倒閉後，Fed 為什麼不能只靠降息解決問題？', a:['短期利率已降到接近零，而且市場信心與信用傳導仍嚴重受阻', '當時完全沒有通膨', 'Fed 沒有調整利率的權力', '所有銀行都拒絕持有美元'], ex:'利率已經降到零、沒辦法再降，銀行也不敢借錢，所以 Fed 改用量化寬鬆（QE）。'},
+  {w:5, q:'下列何者最符合量化寬鬆（QE）的基本機制？', a:['Fed 大量買進長天期債券，壓低長期利率、改善融資條件', '政府直接規定股票價格不得下跌', '商業銀行同步提高所有貸款利率', 'Fed 停止所有公開市場操作'], ex:'QE 是央行大量買債券，把錢放進市場、壓低長期利率。'},
+  {w:5, q:'2013 年的 Taper Tantrum（縮表恐慌）最能說明哪一個市場特性？', a:['市場會提前根據政策可能改變的訊號調整價格', '市場只會在政策正式實施後才反應', '債券殖利率與政策預期沒有關係', '央行發言對市場幾乎沒有影響'], ex:'Fed 只是暗示要減少購債，市場就先大跌，說明市場會提前反應政策預期。'},
+  {w:5, q:'關於「系統性風險」，下列敘述何者正確？', a:['會影響整個市場（如金融海嘯），無法靠分散投資消除', '只影響單一公司，分散投資就能消除', '只會在景氣好的時候出現', '只有銀行需要擔心'], ex:'系統性風險影響整個市場，分散投資也躲不掉；只影響單一公司的是非系統性風險。'},
+  {w:5, q:'2008 年引發全球金融風暴的源頭，主要是因為美國哪一種資產的泡沫破裂與大量違約所導致？', a:['次級房屋抵押貸款', '科技股與網路公司股票', '石油與大宗商品期貨', '政府公債'], ex:'銀行把房貸借給還款能力差的人（次貸），房價下跌後大量違約，引發金融海嘯。'},
+  /* ---------- 第二次測驗：報酬與風險、股票與交易、基金 ---------- */
+  {w:6, q:'為什麼不能只看買賣價差判斷投資報酬？', a:['持有期間收到的股利也要計入', '公司員工人數也要計入', '市場新聞數量也要計入', '投資帳戶存款也要計入'], ex:'總報酬＝價差＋持有期間收到的股利（或利息）。'},
+  {w:6, q:'複利的收益持續再投入，為什麼能讓資產長期成長？', a:['前期收益也會成為本金，繼續產生收益', '代表投資不需要承擔任何風險', '保證每年都能得到固定報酬', '讓投資完全不會有短期波動'], ex:'複利是「利滾利」：賺到的錢也一起投入，時間越長效果越明顯。'},
+  {w:6, q:'兩項資產總是同向漲跌，放在同一投資組合能互相抵銷波動嗎？', a:['不能，兩者不會互相抵銷', '能，風險會變成零', '能，報酬一定提高', '不能，因為只能買一項資產'], ex:'同漲同跌（正相關）的資產放在一起分散不了風險；要找漲跌不同步的資產。'},
+  {w:6, q:'持有多家公司可降低單一公司出事的影響，但市場下跌仍會影響投資組合。降低的是哪種風險？', a:['非系統性風險', '所有風險', '系統性風險', '通膨風險'], ex:'分散投資可以降低單一公司的風險（非系統性風險），但整個市場的風險（系統性風險）還在。'},
+  {w:7, q:'公司發行普通股讓投資人認購。買進後，投資人取得什麼身分？', a:['公司股東，持有部分所有權', '公司債權人，固定收利息', '承銷商，負責賣新股', '保管銀行，保管資產'], ex:'買股票就是成為公司股東，擁有公司的一小部分。'},
+  {w:7, q:'股票與債券最基本的差異是什麼？', a:['股票代表所有權，債券代表債權', '股票代表債權，債券代表所有權', '兩者都代表公司所有權', '兩者都保證固定股利'], ex:'股東是老闆之一；債券持有人是借錢給公司的債主。'},
+  {w:7, q:'公司清算時，普通股股東通常何時分配剩餘財產？', a:['政府、員工、債權人和特別股之後', '與債權人同時同順位', '所有債權人之前', '公司一清算就先分配'], ex:'普通股的求償順位排在最後，所以風險比債券高。'},
+  {w:7, q:'普通股股東可在股東會投票，但股利不一定每年發。哪項說法正確？', a:['有投票權，股利仍視公司盈餘與決議而定', '有投票權，也保證固定股利', '沒有投票權，但保證收利息', '可要求公司保證獲利'], ex:'股利要看公司有沒有賺錢、董事會和股東會怎麼決定，沒有保證。'},
+  {w:7, q:'哪一組證券商角色配對正確？', a:['經紀商代客下單；承銷商協助銷售新股', '經紀商賣新股；承銷商只替自己交易', '自營商代客下單；經紀商保管股票', '承銷商負責決定股價漲跌'], ex:'經紀商幫客戶下單、承銷商幫公司賣新股、自營商用自己的錢買賣。'},
+  {w:7, q:'一般人公開申購新股，申購人數超過可分配股數時，通常怎麼決定？', a:['公開抽籤', '依年齡分配', '公司員工挑選', '所有申購人都配到'], ex:'申購的人太多時，用公開抽籤決定誰中籤。'},
+  {w:7, q:'想盡快成交，且可以接受成交價有變動，較適合哪種委託？', a:['市價單，重視成交機會但不保證成交價', 'FOK，價格由券商決定', '限價單，一定立即成交', 'ROD，保證成交'], ex:'市價單不指定價格，成交機會高，但成交價可能和預期不同。'},
+  {w:7, q:'買進限價單的作用是什麼？', a:['設定可接受的最高買進價格，但不保證成交', '保證立即以最低價格成交', '設定最高賣出價格', '讓成交價格不受市場影響'], ex:'限價買單：最多只願意付這個價格，市場價格太高就不會成交。'},
+  {w:7, q:'ROD 委託部分成交後，未成交部分通常怎麼處理？', a:['當日繼續有效，直到收盤', '立即取消未成交部分', '全部改成市價單', '保留到下一個營業日'], ex:'ROD 是「當日有效」，沒成交的部分會一直掛到收盤。'},
+  {w:7, q:'下 IOC 買進單後只成交一部分，剩下未成交的數量會怎樣？', a:['立即取消', '留到收盤', '延到下一個營業日', '改成 FOK'], ex:'IOC 是「立即成交，否則取消」：能成交多少就成交多少，剩下的馬上取消。'},
+  {w:7, q:'下 FOK 買進單時，要求全部立即成交。若數量不足，會怎麼處理？', a:['整筆取消', '部分成交，剩餘留到收盤', '剩餘延到下一個營業日', '自動改成 ROD'], ex:'FOK 是「全部成交，否則取消」，不能全部成交就整筆取消。'},
+  {w:7, q:'台股普通交易採 T+2 交割，正確解釋是什麼？', a:['成交後第 2 個營業日完成款券交割', '只要買進就不需要交割', '成交後第 2 個日曆日完成交割', '成交當天立即完成交割'], ex:'T 是成交日，T+2 是成交後第 2 個營業日，要在那天把錢準備好。'},
+  {w:7, q:'一般股票交易的手續費與證交稅，哪項敘述正確？', a:['買賣通常都有手續費；證交稅通常在賣出時收', '買進與賣出都只收證交稅', '只在買進時收手續費和證交稅', '買賣都完全沒有交易成本'], ex:'手續費 0.1425% 買賣都收；證交稅（股票 0.3%）只在賣出時收。'},
+  {w:7, q:'除息日當天才買進，為什麼通常領不到這次現金股利？', a:['要在除息日前持有；除息參考價也會扣除股利', '因為買進當天不能成為股東', '因為現金股利只發給債券持有人', '因為除息後股價一定上漲'], ex:'要在除息日前一天以前買進才領得到股利；除息日的參考價已經扣掉股利。'},
+  {w:13, q:'融資借錢買股會放大資金效果。股價下跌時可能怎樣？', a:['損失相對自備款放大，也可能被通知補繳', '損失固定不變，不會追繳', '券商會自動補足損失', '只需承擔交易手續費'], ex:'融資是槓桿：賺賠都會放大，跌太多還會被追繳保證金。'},
+  {w:7, q:'臺灣加權股價指數採市值加權，代表什麼？', a:['市值較大的公司對指數影響通常較大', '每家公司對指數影響完全相同', '股價最高的公司一定影響最大', '指數把現金股利再投資計入'], ex:'市值越大的公司（例如台積電），對加權指數的影響越大。'},
+  {w:8, q:'買進共同基金後，投資人持有的是什麼？', a:['基金受益單位，不是直接持有裡面的每檔股票', '投信公司的股票', '基金經理人的個人帳戶', '保管銀行的存款'], ex:'買基金是買「受益單位」，基金的資產由大家共同持有。'},
+  {w:8, q:'基金由經理人操作、保管銀行保管資產。分開管理的目的為何？', a:['讓投資操作與資產保管分開', '保證基金不會虧損', '由銀行替經理人選股', '保證固定配息'], ex:'經理人管投資、銀行管錢，避免經理人挪用資產；但基金仍然可能虧損。'},
+  {w:8, q:'只看基金淨值高低，能判斷基金貴不貴嗎？', a:['不能，還要比較報酬、持有標的與風險', '可以，淨值較低一定比較便宜', '可以，淨值較高一定比較安全', '不能，因為基金沒有淨值'], ex:'淨值高低不代表貴或便宜，要看報酬、投資內容和風險。'},
+  {w:8, q:'基金配息後，淨值通常會相應下降。評估投資成果應看什麼？', a:['總報酬，不能只看配息率', '只看配息率', '只看每單位淨值高低', '只看配息發放次數'], ex:'配息是從淨值裡拿出來的，要看總報酬（淨值變化＋配息）才準確。'},
+  /* ---------- 第三次測驗：基金與 ETF、技術分析、財報、金融科技 ---------- */
+  {w:8, q:'依募集對象，基金可分為哪兩類？', a:['公募、私募', '股票型、債券型', '主動、被動', '國內、國外'], ex:'公開向一般大眾募集的是公募基金；只向特定對象募集的是私募基金。'},
+  {w:8, q:'公募基金主要募集對象？', a:['一般大眾', '特定法人', '公司員工', '政府機關'], ex:'公募基金公開向一般大眾募集，所以管理規定比較嚴格。'},
+  {w:9, q:'ETF 可在哪裡交易？', a:['證券市場', '銀行櫃台', '基金公司', '公司內部'], ex:'ETF 在證券交易所上市，和股票一樣用證券帳戶買賣。'},
+  {w:9, q:'ETF 盤中價格來自？', a:['市場撮合', '固定淨值', '公司決定', '政府公告'], ex:'ETF 盤中由買賣雙方撮合成交，價格會跟淨值有一點差距（折溢價）。'},
+  {w:8, q:'開放型基金申購、贖回價格主要依據？', a:['基金淨值', '股價', '成交量', '匯率'], ex:'開放型基金用每天算出的淨值申購和贖回。'},
+  {w:9, q:'被動式基金主要追蹤什麼？', a:['指數', '利率', '匯率', '黃金'], ex:'被動式基金（例如大盤 ETF）追蹤指數表現，不靠經理人選股。'},
+  {w:11, q:'哪個不是技術分析假設？', a:['股價永遠合理', '歷史會重演', '趨勢會延續', '價格反映資訊'], ex:'技術分析的三個假設：價格反映一切資訊、趨勢會延續、歷史會重演。'},
+  {w:11, q:'K 線由哪四個價格組成？', a:['開盤價、最高價、最低價、收盤價', '買進價、賣出價、成交量、均價', '昨收價、今收價、最高價、最低價', '開盤價、收盤價、成交量、均價'], ex:'K 線用開、高、低、收四個價格畫成。'},
+  {w:11, q:'K 線的實體代表什麼？', a:['開盤價與收盤價的區間', '成交量大小', '最高價與最低價的區間', '均線位置'], ex:'實體是開盤價到收盤價；上下的細線（影線）是最高價和最低價。'},
+  {w:11, q:'均線的「黃金交叉」是？', a:['短均線上穿長均線', '股價跌破支撐', '成交量增加', '短均線下穿長均線'], ex:'短均線由下往上穿過長均線是黃金交叉（偏多）；往下穿是死亡交叉。'},
+  {w:11, q:'KD 指標主要觀察股價的什麼狀態？', a:['股價相對高低位置', '公司獲利能力', '公司負債高低', '股利發放情況'], ex:'KD 看股價在最近一段時間是相對高檔還是低檔（超買、超賣）。'},
+  {w:11, q:'下列何者不是三大法人？', a:['散戶', '外資', '投信', '自營商'], ex:'三大法人是外資、投信、自營商；散戶是一般個人投資人。'},
+  {w:12, q:'三大財報不包括？', a:['K 線圖', '資產負債表', '損益表', '現金流量表'], ex:'三大財報是資產負債表、損益表、現金流量表；K 線圖是技術分析工具。'},
+  {w:12, q:'資產等於？', a:['負債＋權益', '收入＋費用', '現金＋股利', '營收＋淨利'], ex:'會計恆等式：資產＝負債＋股東權益。'},
+  {w:12, q:'現金流量分哪三類？', a:['營運、投資、籌資', '資產、負債、權益', '收入、成本、費用', '股票、基金、債券'], ex:'現金流量表分成營業活動、投資活動、籌資活動三類。'},
+  {w:12, q:'毛利率主要反映什麼？', a:['產品獲利空間', '償債能力', '收款速度', '股價波動'], ex:'毛利率＝毛利÷營收，越高代表產品越賺錢。'},
+  {w:12, q:'ROE 公式？', a:['稅後盈餘÷股東權益', '股價÷EPS', '淨利÷營收', '資產÷負債'], ex:'ROE（股東權益報酬率）看公司用股東的錢賺錢的效率。'},
+  {w:12, q:'EPS 公式？', a:['稅後淨利÷普通股股數', '營收÷股數', '權益÷股數', '股價÷股數'], ex:'EPS（每股盈餘）＝稅後淨利÷普通股股數，代表每一股賺多少錢。'},
+  {w:12, q:'依本課程原則，應收帳款天數避免超過？', a:['3 個月', '1 個月', '2 個月', '6 個月'], ex:'收款天數太長，代表錢一直收不回來，可能是假帳或客戶付不出錢的警訊。'},
+  {w:12, q:'統一超為何幾乎沒有應收帳款？', a:['顧客多當場付款', '沒有營收', '不賣商品', '沒有負債'], ex:'超商顧客買東西當場付錢，所以幾乎沒有應收帳款，現金流很穩。'},
+  {w:12, q:'財報中的「洗大澡」通常是指？', a:['一次認列大量損失', '增加營收', '提高股價', '增加現金'], ex:'把損失集中在某一年一次認列，讓之後的獲利看起來變好，叫做洗大澡。'},
+  {w:14, q:'重大消息公開後，至少再等多久才能交易？', a:['18 小時', '6 小時', '12 小時', '24 小時'], ex:'內部人在重大消息公開後 18 小時內不能買賣，否則可能觸犯內線交易。'},
+  {w:17, q:'釣魚網站主要用什麼方式騙取資料？', a:['仿冒合法網站', '提高網速', '自動備份', '保護帳密'], ex:'釣魚網站做得很像銀行或購物網站，騙你輸入帳號密碼。'},
+  {w:17, q:'下列何者不是惡意程式？', a:['防火牆', '特洛伊木馬', '電腦蠕蟲', '勒索軟體'], ex:'防火牆是保護電腦的工具；木馬、蠕蟲、勒索軟體都是惡意程式。'}
+);
+
+/* =====================================================
+   v2.0 依第 6～14 週新講義擴充：抉擇卡、名詞小辭典
+===================================================== */
+CARDS.push(
+  {id:13, w:9, title:'網紅推薦「正 2」槓桿 ETF', icon:'🎢', phase:'all',
+   d:'YouTuber 說：「台灣50 正2 每天兩倍報酬，長期抱著就是兩倍賺！」要把股票預算都換成正2嗎？',
+   opts:[
+     {t:'A. 全部換成正2，賺兩倍！', good:false, fn:() => { const l = S.stock * .06; if (l > 1) scaleStock(.94); return `這一年大盤上上下下，最後回到原點，正2 卻因為每天重設倍數，反而虧了 ${l > 1 ? money(l) : '一些'}。`; }},
+     {t:'B. 繼續定期定額買市值型 ETF', good:true, fn:() => `你知道${tm('槓桿型 ETF')}追求的是「單日」兩倍，不適合長期抱著。`}
+   ], lesson:'槓桿型與反向 ETF 每天重設倍數，盤整時會耗損，長期報酬不是兩倍'},
+  {id:14, w:8, title:'理專推薦熱門主動基金', icon:'👔', phase:'work',
+   d:'銀行理專說：「這檔主動式基金去年賺 30%！申購手續費 3%，經理費每年 2%。先買 5 萬試試？」',
+   opts:[
+     {t:'A. 去年賺 30%，買！', good:false, fn:() => { const p = pay(50000); S.fees += 1500; addStock(48500, ['etf']); return `你買了 5 萬，光申購手續費就付了 1,500 元，之後每年還要被扣 2% 經理費。今年這檔基金表現落後大盤。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 先比較費用率，改買低費用的大盤 ETF', good:true, fn:() => `${tm('費用率')}看起來只差 1～2%，20 年下來可能差到幾十萬。研究也發現，大多數主動基金長期輸給指數。`}
+   ], lesson:'主動 vs 被動：約 8 成美國大型股主動基金輸給 S&P 500；費用長期影響很大'},
+  {id:15, w:8, title:'「年配息 12%，每月領息！」', icon:'💌', phase:'all',
+   d:'廣告：「高配息基金，年配息率 12%，每個月領息像領薪水！」朋友準備把定存解約去買。',
+   opts:[
+     {t:'A. 跟著解約去買', good:false, fn:() => { const p = pay(1500); S.td = Math.max(S.td * .99, 0); return `每次配息，基金淨值就同步下降。一年下來總報酬只有 1%，還多付了手續費和定存解約的利息損失。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 先看總報酬，還有配息從哪裡來', good:true, fn:() => `配息可能是拿本金發的（羊毛出在羊身上），要看${tm('總報酬')}，不能只看配息率。`}
+   ], lesson:'配息的迷思：配息時淨值會扣掉配息金額，評估成果要看總報酬'},
+  {id:16, w:17, title:'客服要你的「助記詞」', icon:'🔑', phase:'all',
+   d:'加密錢包的「官方客服」私訊你：「系統升級，請提供 12 個助記詞驗證身分，否則帳戶會被凍結。」',
+   opts:[
+     {t:'A. 怕被凍結，趕快提供', good:false, fn:() => { const p = pay(20000); S.happy -= 6; return `對方拿到助記詞，馬上把錢包裡的 20,000 元轉走，再也追不回來。幸福值 −6。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 不理會：助記詞誰都不能給', good:true, fn:() => `真正的官方絕對不會跟你要${tm('助記詞')}。這是${tm('社交工程')}：用「帳戶會被凍結」的恐懼讓你急著照做。`}
+   ], lesson:'助記詞抄在紙上離線保存，不拍照、不存雲端、不輸入任何網站；官方不會私訊要助記詞'},
+  {id:17, w:7, title:'同學說「當沖一天賺一萬」', icon:'⚡', phase:'all',
+   d:'同學秀出對帳單：「當沖不用準備本金，早上買下午賣，一天賺一萬！」',
+   opts:[
+     {t:'A. 跟著當沖試試看', good:false, fn:() => { const p = pay(12000); S.happy -= 4; return `第一天賺了 2,000，接下來幾天連續看錯方向，加上每次都要付兩次手續費和證交稅，總共虧了 12,000。幸福值 −4。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 不碰，先把交易規則弄懂', good:true, fn:() => `${tm('當日沖銷')}看起來不用本金，但賺賠都很快；當天沒沖掉，T+2 要付全額款項，付不出來就是違約交割。`}
+   ], lesson:'當日沖銷：當天了結、交易成本高，資金不足可能違約交割（T+2）'},
+  {id:18, w:11, title:'追的飆股被列為處置股', icon:'🚨', phase:'work',
+   d:'你看到一檔熱門股連漲 6 天，正想追，證交所公告它被列為「處置股」：改成人工撮合、要預收款券。',
+   opts:[
+     {t:'A. 這麼熱，繼續追高加碼', good:false, fn:() => { const p = pay(10000); return `熱度退了之後，股價一週跌了兩成，你追高的部分虧了 10,000。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 先停看聽，查成交量和法人動向', good:true, fn:() => `${tm('處置股')}代表交易異常、可能過熱。爆量長紅後又出現長上影線，常是主力出貨的訊號。`}
+   ], lesson:'注意股與處置股：交易異常會被公告，處置期間撮合變慢，是過熱的警訊'},
+  {id:19, w:14, title:'董事長質押 80% 持股', icon:'🏦', phase:'work',
+   d:'朋友推薦一家公司，你上網查，發現董事長把 80% 的持股拿去銀行質押借錢。',
+   opts:[
+     {t:'A. 朋友說會漲，照樣買', good:false, fn:() => { const p = pay(15000); return `股價一跌，董事長被銀行追繳，只好賣股，股價跌得更兇，你虧了 15,000。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 換一家公司治理比較好的', good:true, fn:() => `${tm('股權質押')}比例高是公司治理的警訊，股價大跌時可能變成賣壓。`}
+   ], lesson:'公司治理警訊：股權質押比例高、董監持股低、財報常延遲'},
+  {id:20, w:12, title:'本益比 80 倍的 AI 概念股', icon:'🤖', phase:'work',
+   d:'新聞說某 AI 概念股 EPS 2 元、股價 160 元，大家都在搶。同業的本益比大約 20 倍。',
+   opts:[
+     {t:'A. AI 是未來，全押！', good:false, fn:() => { const p = pay(20000); return `財報出來獲利不如預期，股價腰斬，你虧了 20,000。<br><span class="muted">${p}</span>`; }},
+     {t:'B. 先比較同業本益比和獲利成長', good:true, fn:() => `股價＝EPS × ${tm('本益比')}。好公司也有貴和便宜，本益比遠高於同業，代表市場已經預期很高的成長。`}
+   ], lesson:'估價：本益比、股價淨值比、殖利率；好公司也要買在合理價格'}
+);
+Object.assign(TERMS, {
+  '標準差':     {w:6,  d:'衡量報酬率波動的大小。標準差越大，實際報酬和預期報酬差越多，風險越高。', ex:'成績忽高忽低的同學，標準差就大。'},
+  '風險溢酬':   {w:6,  d:'承擔比較高的風險，投資人會要求比較高的預期報酬，多出來的部分就是風險溢酬。', ex:'工作比較危險，薪水就要比較高。'},
+  '72法則':     {w:6,  d:'72 ÷ 年報酬率（%）≈ 本金翻倍所需的年數。例：年報酬 6%，大約 12 年翻倍。', ex:'報酬 8%，大約 9 年翻一倍。'},
+  '特別股':     {w:7,  d:'股利通常比較固定、優先分配，清算時順位在普通股之前，但通常沒有投票權。', ex:'像有保留座的乘客，但不能決定公車開去哪。'},
+  '承銷商':     {w:7,  d:'幫公司把新發行的股票賣給投資人的證券商。經紀商幫客戶下單，自營商用自己的錢買賣。', ex:'像幫作家賣新書的出版社。'},
+  'ROD':        {w:7,  d:'當日有效單：下單後一直有效到當天收盤。IOC 是立即成交、剩下的取消；FOK 是全部成交，否則整筆取消。', ex:'ROD 等一整天，IOC 能拿多少拿多少，FOK 不能全拿就不要。'},
+  'T+2':        {w:7,  d:'成交日（T）之後第 2 個營業日要完成款券交割，買股票的錢要在那天早上 10 點前存進帳戶。', ex:'週四買，下週一要付錢。'},
+  '除息參考價': {w:7,  d:'除息參考價 ＝ 前一日收盤價 − 現金股利。要在除息日前持有才領得到股利。', ex:'收盤 50 元、配息 2 元，除息參考價就是 48 元。'},
+  '擔保維持率': {w:13, d:'股票市值 ÷ 融資金額 × 100%。低於 130% 會被追繳，補不足可能被斷頭（強制賣出）。', ex:'借錢買股票，股價跌太多，券商就會叫你補錢。'},
+  '當日沖銷':   {w:7,  d:'同一天買進又賣出同一檔股票（或先賣後買），當天了結。交易成本高，資金不足可能違約交割。', ex:'早上買、下午賣，賺賠都在一天內。'},
+  '折溢價':     {w:9,  d:'ETF 市價和淨值的差距。市價高於淨值叫溢價，低於淨值叫折價；溢價太高時買進很吃虧。', ex:'東西本來值 50 元，大家搶著用 55 元買，就是溢價 10%。'},
+  '追蹤誤差':   {w:9,  d:'ETF 報酬和它追蹤的指數之間的差距，越小代表追蹤得越好。', ex:'跟著老師畫圖，畫得越像，誤差越小。'},
+  '槓桿型 ETF': {w:9,  d:'追求指數「單日」報酬的 2 倍（正2），每天重設倍數；長期持有在盤整時會耗損。反向 ETF 則追求和指數相反的單日報酬。', ex:'大盤漲 10% 又跌回原點，正2 不會剛好回到原點，而是虧錢。'},
+  '費用率':     {w:8,  d:'基金每年從淨值扣掉的經理費、保管費比例。不論賺賠都要付，長期影響很大。', ex:'每年少 1.5%，20 年下來可能差幾十萬。'},
+  '總報酬':     {w:8,  d:'價差＋配息（股利）。基金配息時淨值會同步下降，所以要看總報酬，不能只看配息率。', ex:'領了 10 元配息，淨值也少了 10 元，其實沒有多賺。'},
+  '定期定額':   {w:8,  d:'每月固定日期、固定金額自動扣款投資。價格低時買到比較多單位，價格高時買比較少，平均成本比較穩。', ex:'每個月存 3,000 元買 ETF，不用猜高低點。'},
+  '支撐與壓力': {w:11, d:'支撐是股價跌到附近容易有買盤撐住的價位；壓力是漲到附近容易有賣壓的價位。突破壓力後，壓力可能變成支撐。', ex:'像地板和天花板。'},
+  '價量關係':   {w:11, d:'價漲量增是健康的上漲；價漲量縮要小心上漲沒力；高檔爆量長黑可能是出貨。', ex:'很多人一起推，車子才推得動。'},
+  '乖離率':     {w:11, d:'（收盤價 − 均線）÷ 均線 × 100%。正乖離太大可能漲過頭，負乖離太大可能跌過頭。', ex:'離家（均線）太遠，常常會想回家。'},
+  'MACD':       {w:11, d:'用快慢兩條指數移動平均線的差來看趨勢。DIF 上穿 MACD 線、柱狀體由負轉正，偏多。', ex:'快的人超過慢的人，代表速度在加快。'},
+  '三大法人':   {w:11, d:'外資、投信、自營商。連續買超比單日買超更有參考價值。', ex:'市場裡資金最大的三種專業玩家。'},
+  '自由現金流量': {w:12, d:'營業活動現金流 − 資本支出。扣掉買設備之後，公司真正能自由運用的現金。', ex:'薪水扣掉房租和必要開銷，剩下能存的錢。'},
+  '本益比':     {w:12, d:'股價 ÷ EPS。代表用幾年的獲利可以回本；本益比遠高於同業，表示市場預期很高或股價偏貴。', ex:'股價 100 元、EPS 5 元，本益比 20 倍。'},
+  '殖利率':     {w:12, d:'現金股利 ÷ 股價。殖利率高不一定好，要先確認股利發得出來、是不是用本金發。', ex:'股價 50 元、配 2 元，殖利率 4%。'},
+  '存貨週轉天數': {w:12, d:'存貨要多少天才賣得完。非特殊產業最好不超過 2 個月，太高可能賣不掉，太低可能缺貨。', ex:'超商的存貨大約 35 天就賣完。'},
+  '社交工程':   {w:17, d:'利用人性弱點（信任、恐懼、貪心、急迫）騙你交出密碼、助記詞或匯款的手法。', ex:'假冒客服說「帳戶要被凍結了」，讓你慌張照做。'},
+  '助記詞':     {w:17, d:'加密錢包的「萬能鑰匙」。抄在紙上離線保存，不拍照、不存雲端、不輸入任何網站，誰都不能給。', ex:'有了它，別人就能把你錢包裡的錢全部轉走。'},
+  '處置股':     {w:11, d:'交易異常的股票，證交所會先列為注意股，再嚴重就列為處置股：撮合變慢、要預收款券。', ex:'跑太快的車，被交警要求放慢速度。'},
+  '股權質押':   {w:14, d:'大股東把持股抵押給銀行借錢。比例太高時，股價大跌可能被追繳、被迫賣股，是公司治理警訊。', ex:'把房子抵押借錢，房價跌了銀行就會找上門。'},
+  '內部人':     {w:14, d:'董事、監察人、經理人、持股超過 10% 的股東，以及因職業知道消息的人。重大消息公開後 18 小時內不能買賣。', ex:'公司裡先知道秘密的人。'}
+});
+
+/* =====================================================
+   v2.0 去年的努力有結果了：年初揭曉去年兩件事的成果；考試隔年放榜
+===================================================== */
+const FU = {
+  study:r => { const n = (S.prep && S.prep.study) || 1; return r < .5 ? {t:`期末成績出爐：全班第 ${1 + Math.floor(r * 6)} 名！${n >= 2 ? '老師推薦你申請獎學金，現金 +5,000。' : ''}`, gain:n >= 2 ? 5000 : 0} : {t:'期末成績出爐：成績進步了，讀書的習慣也慢慢養成。'}; },
+  club:r => r < .5 ? {t:'社團成發大成功，學長姐推薦你接下屆幹部，幸福值 +2。', dh:2} : {t:'在社團交到一群好朋友，週末常常一起出去。', dh:1},
+  job:r => r < .5 ? {t:'打工表現很好，老闆幫你加薪 5%！', pt:1.05} : {t:'打工一年，你學會了怎麼跟客人應對，也知道賺錢不容易。'},
+  lang:r => { const n = (S.prep && S.prep.lang) || 1, sc = Math.min(990, 550 + 120 * n + Math.round(r * 60)); if (sc >= 785) S.prep.langDone = 1; return {t:`多益成績出爐：${sc} 分！${sc >= 785 ? '達到外商門檻（785 分），不用再考了 🎉 外語檢定從待辦清單畢業。' : '還差一點到 785 分，再考一次應該可以。'}`}; },
+  intern:() => ({t:'實習的主管寫了推薦信給你，畢業找工作起薪 +2,000。'}),
+  exch:() => ({t:'交換回來，英文進步很多，也更清楚自己想做什麼。'}),
+  thesis:() => { const n = (S.prep && S.prep.thesis) || 1; return {t:n >= 2 ? '論文口試通過！指導教授說你的研究很有價值。' : `論文進度 ${50 * n}%，教授說方向是對的。`}; },
+  ta:() => ({t:'學期末，學弟妹在教學評量寫「助教超用心」。'}),
+  ot:r => r < .45 ? {t:'主管看到你的努力，今年加薪 3%！', sal:1.03} : {t:'業績有達標，但主管沒有加薪……只換來更多工作。健康 −2。', hp:-2},
+  side:r => r < .5 ? {t:'副業有了穩定客源，又多接到一筆案子 +$6,000。', gain:6000} : {t:'副業這一年沒什麼成長，你開始思考要不要繼續。'},
+  course:() => ({t:'證照派上用場了，主管把重要的新專案交給你。'}),
+  g_study:() => ({t:`留學考試成績更好了，目標「出國讀研究所」進度 ${goalPct()}%。`}),
+  g_house:() => ({t:`買房基金又多了一點，目標「買房頭期款」進度 ${goalPct()}%。`}),
+  g_startup:r => r < .5 ? {t:'市集的熟客越來越多，有人問你要不要開實體店。'} : {t:'擺攤有賺有賠，你學會算損益兩平點。'},
+  g_runner:() => ({t:'路跑成績又進步了，健康值 +2。', hp:2}),
+  g_fire:() => ({t:'定期定額持續扣款中，複利正在慢慢發揮作用。'}),
+  g_safe:() => ({t:'保單和預備金都整理好了，遇到意外也比較不怕。'}),
+  g_family:() => ({t:'家人很開心，媽媽一直把出遊的照片拿給親戚看。'}),
+  g_travel:() => ({t:'旅行時認識的朋友寄明信片給你，你開始計畫下一趟旅程。'}),
+  gym:r => r < .5 ? {t:'健康檢查報告全部正常，醫生說你的體能很好！健康值 +2。', hp:2} : {t:'運動成了習慣，爬樓梯不會再喘了。'},
+  trip:() => ({t:'旅行的照片洗出來貼在牆上，每次看都很開心。'}),
+  date:() => romOn() && S.rom.st !== 'none' ? {t:`${esc(S.rom.name || '對方')}說：「去年的約會好開心，今年也要一起去好多地方！」`} : {t:'去年認識的朋友約你這週末出去。'},
+  fam:() => ({t:'爸媽說最近你比較常回家，他們很開心。'}),
+  book:r => ({t:`記帳記了一年，你發現每個月可以多省下 ${money(1000 + Math.round(r * 4) * 500)}。`}),
+  rest:() => ({t:'睡飽之後，上課（上班）效率變好了。'}),
+  vol:() => ({t:'偏鄉的小朋友寄了一張卡片給你：「大哥哥／大姐姐明年還要來喔！」幸福值 +2。', dh:2})
+};
+/* 考試、創業的結果：隔年年初揭曉 */
+function resolvePend(out) {
+  const P = S.pend; if (!P) return;
+  S.pend = null;
+  if (P.k === 'gov') {
+    if (careerRoll(P.y, 2) < P.p) { const old = S.salary; S.path = 'gov'; S.salary = Math.max(38000, Math.round(S.salary * .95)); unlock('civil'); (S.pathLog = S.pathLog || []).push({y:S.year, t:'考上公職'});
+      out.push({i:'🏛', t:`<b>國考放榜：考上了！🎉</b>今年起轉任公務員，月薪 ${money(old)} → ${money(S.salary)}（調薪比較慢，但景氣不好也不會被裁員）。「準備公職考試」從待辦清單畢業。`, good:true}); }
+    else out.push({i:'🏛', t:`<b>國考放榜：差了幾分落榜。</b>（錄取機率約 ${Math.round(P.p * 100)}%）今年再選「準備公職考試」，機率會提高。`, good:false});
+  }
+  if (P.k === 'biz') {
+    const cap = 200000;
+    if (careerRoll(P.y, 2) < P.p) { const old = S.salary; S.path = 'biz'; S.salary = Math.round(S.salary * 1.5); S.cash += cap * .5; (S.pathLog = S.pathLog || []).push({y:S.year, t:'創業成功'}); S.happy = clamp(S.happy + 6, 0, 100); unlock('boss');
+      out.push({i:'🏪', t:`<b>開店滿一年：創業成功！🎉</b>店裡有了穩定的熟客，拿回一半本金 ${money(cap * .5)}，每月收入 ${money(old)} → ${money(S.salary)}。之後收入會跟著景氣變動。`, good:true}); }
+    else { S.salary = Math.round(S.salary * .9); S.path = 'corp'; (S.pathLog = S.pathLog || []).push({y:S.year, t:'創業失敗'});
+      out.push({i:'🏪', t:`<b>開店滿一年：創業失敗了。</b>（成功機率約 ${Math.round(P.p * 100)}%）20 萬本金虧掉了，只好重新找工作，月薪變成 ${money(S.salary)}。創業前先存好預備金、累積經驗和信用，成功率會比較高。`, good:false}); }
+  }
+}
+function followUps() {
+  const y = S.year; S.fu = S.fu || {};
+  if (S.fu[y]) return S.fu[y];
+  const out = [], prev = (S.hist[y - 1] && S.hist[y - 1].acts) || [];
+  resolvePend(out);
+  if (y !== 5) prev.forEach(id => {                    // 大四的準備在畢業時揭曉
+    const f = FU[id], a = actOf(id); if (!f || !a) return;
+    const r = f(xr(y, 'fu' + id)); if (!r) return;
+    if (r.gain) S.cash += r.gain; if (r.dh) S.happy = clamp(S.happy + r.dh, 0, 100); if (r.hp) S.health = clamp(S.health + r.hp, 0, 100);
+    if (r.sal) S.salary = Math.round(S.salary * r.sal); if (r.pt) S.partTime = Math.round(S.partTime * r.pt);
+    out.push({i:a.i, t:`<b>${a.n}：</b>${r.t}`});
+  });
+  S.fu[y] = out;
+  return out;
+}
+const _nextYear20 = nextYear;
+nextYear = function () {
+  const r = _nextYear20.apply(this, arguments);
+  try {
+    const list = followUps();
+    if (list.length) {
+      const mast = document.querySelector('#s-news .mast');
+      if (mast) mast.insertAdjacentHTML('afterend', `<div class="fu"><div class="fu-h">📬 去年的努力，有結果了！</div>${list.map(x => `<div class="fu-i ${x.good === true ? 'good' : x.good === false ? 'bad' : ''}"><span>${x.i}</span><p>${x.t}</p></div>`).join('')}</div>`);
+      if (list.some(x => x.good)) try { BGM.sfx('badge'); coinBurst(10); } catch (e) {}
+      renderHud();
+    }
+  } catch (e) { console.warn(e); }
+  return r;
+};
+/* 考過了就不用再出現在待辦 */
+(() => { const L = actOf('lang'); if (L) { const o = L.ok; L.ok = y => o(y) && !(S.prep && S.prep.langDone); } })();
+(() => { const G = actOf('govexam'); if (G) { const o = G.ok; G.ok = y => o(y) && !(S.pend && S.pend.k === 'gov'); } })();
+
+/* ---------- 人生目標提示：選了目標，先告訴你要注意什麼 ---------- */
+const GOAL_TIPS = {
+  travel:['總資產要 100 萬，幸福值還要 85 以上：享樂消費不能太少，也不能全花掉。', '「打工換宿・省錢旅行」可以用比較少的錢提高幸福值。', '幸福值低於 30 會扣分，記得每年留一點錢給自己。'],
+  house:['總資產要 120 萬，是所有目標裡金額最高的：要早點開始存、開始投資。', '「存買房基金」會把活存轉到定存，信用分數也會加分（申請房貸要好信用）。', '小心享樂和大額支出，買車、搬新家這種固定支出會拖慢進度。'],
+  study:['只算活存＋定存＋債券（扣掉負債），股票不算：學費要放在穩定的地方。', '景氣好時可以投資股票，但最後幾年要慢慢移到定存和債券。', '「準備留學考試」也會讓外語和研究所比較容易考上。'],
+  safe:['活存＋定存要有 9 個月生活費、不能有負債，而且 10 年都要有保險（保費 ≥ 可支配所得 5%）。', '有一年忘了買保險就達不成了，每年分配時都要確認保險滑桿。', '「整理保單與預備金」會提高信用分數和幸福值。'],
+  startup:['兩條路：總資產 110 萬＋信用 750 分，或是上班後「離職創業」成功、總資產 60 萬。', '信用分數靠「不欠卡債」慢慢累積，每年 +15 分。', '創業前去「週末市集擺攤」、「進修考證照」，成功率會比較高；創業要準備 20 萬本金。'],
+  runner:['健康值要 95 以上，總資產也要 100 萬。', '「規律運動」「參加路跑賽」「睡飽好好休息」都能加健康；加班、熬夜會扣健康。', '健康值太低容易生病，醫藥費會吃掉存款。'],
+  family:['總資產 100 萬、10 年都有保險、幸福值 80 以上，三個都要顧到。', '每年都要買足保險，一年都不能漏。', '「帶家人出遊」「陪家人」可以提高幸福值。'],
+  fire:['只算股票／ETF 的市值要到 80 萬：要長期、持續投資股票。', '「加碼定期定額」會用活存多買大盤 ETF。', '股市大跌時恐慌賣出最傷；但也要留緊急預備金，免得被迫賣在低點。']
+};
+const _pickGoal20 = pickGoal;
+pickGoal = function (id) {
+  _pickGoal20.apply(this, arguments);
+  const g = GOALS.find(x => x.id === id), tips = GOAL_TIPS[id]; if (!g || !tips) return;
+  let box = document.getElementById('goalTip');
+  if (!box) { const grid = document.querySelector('#s-goal .goal-grid'); if (!grid) return; grid.insertAdjacentHTML('afterend', '<div id="goalTip" class="goal-tip"></div>'); box = document.getElementById('goalTip'); }
+  box.innerHTML = `<div class="gt-h">${g.i} 選「${g.n}」要注意：</div><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+};
+
+/* =====================================================
+   v2.1 人生目標的專屬待辦會隨階段變化（大一大二／大三大四／出社會前期／後期）
+===================================================== */
+const GOAL_STEPS = {
+  startup:[
+    {i:'🎪', n:'週末市集擺攤', msg:['在市集擺攤，第一次學會算成本、定價和損益兩平。', '有熟客專程來找你的攤位，你覺得創業好像沒那麼遠。'], fu:'市集的熟客越來越多，有人問你要不要開實體店。'},
+    {i:'🏆', n:'參加校園創業競賽', msg:['和同學組隊寫營運企劃書，拿到校內創業競賽佳作。', '評審問你「你的客人是誰？」，你第一次認真思考目標客群。'], fu:'創業競賽的評審介紹了一位業師給你，願意每個月和你聊一次。'},
+    {i:'☕', n:'去店裡打工學手藝', msg:['下班後去咖啡店兼差，學會怎麼控管原料成本。', '考到咖啡師證照，老闆說你已經可以獨當一面了。'], fu:'你學會看店裡的進貨單和營收，知道一家店每個月的固定成本有哪些。'},
+    {i:'🗺', n:'找店面、寫營運計畫', msg:['跑了 10 間店面，比較租金、裝潢和人事成本。', '算出損益兩平點：每天至少要賣出 120 杯才不會虧錢。'], fu:'你的營運計畫越來越完整，銀行說信用好的話可以申請青年創業貸款。'}],
+  travel:[
+    {i:'🧳', n:'國內打工換宿', msg:['在民宿打工換宿兩週，省下住宿費，還交到一群旅伴。', '用一半的預算玩了一樣多的地方。'], fu:'旅行時認識的朋友寄明信片給你，你開始計畫下一趟旅程。'},
+    {i:'🎒', n:'背包客小旅行（東南亞）', msg:['搭夜車、住青年旅館，一個人走完三個城市。', '學會比價機票、換匯，還用英文殺價成功。'], fu:'你發現先換一部分外幣、再刷卡，比全部在機場換划算。'},
+    {i:'✈', n:'用年假出國自助', msg:['請了一週年假去日本，行程全部自己規劃。', '提早半年買機票，省下將近一半的錢。'], fu:'你開了一個旅遊專用帳戶，每個月自動存一筆旅費。'},
+    {i:'🌍', n:'規劃環遊世界路線', msg:['把想去的國家排成一條路線，估算每一站的花費。', '算出環遊世界大約要 80 萬，開始認真存旅費。'], fu:'環遊世界的預算表做好了，目標「環遊世界」進度 {p}%。'}],
+  house:[
+    {i:'🐷', n:'開始記帳存錢', msg:['你開始記帳，發現每個月飲料錢比想像中多。', '把零錢存進存錢筒，一年也存了不少。'], fu:'記帳一年，你知道自己的錢都花去哪裡了。'},
+    {i:'🏦', n:'開一個買房基金帳戶', msg:['你開了一個「買房基金」帳戶，每個月自動轉帳。', '研究了房貸成數和利率，才知道頭期款通常要兩到三成。'], fu:'買房基金又多了一點，目標「買房頭期款」進度 {p}%。'},
+    {i:'🏠', n:'假日去看房', msg:['假日跑了三個建案，發現同一區的房價差很多。', '仲介說「現在不買以後更貴」，你決定先回家算一算。'], fu:'你學會看實價登錄，不會再被「限時優惠」唬住。'},
+    {i:'📐', n:'試算房貸和每月負擔', msg:['算出房貸每月要繳多少，確定不會超過收入的 1/3。', '比較了幾家銀行的房貸利率，差 0.2% 就差很多。'], fu:'房貸試算做好了，目標「買房頭期款」進度 {p}%。'}],
+  study:[
+    {i:'📚', n:'每天加強英文', msg:['每天早上背 30 個單字，閱讀速度變快了。', '開始看沒有字幕的影集，聽力越來越好。'], fu:'英文程度進步了，上課看原文書比較不吃力。'},
+    {i:'📝', n:'準備托福考試', msg:['托福成績進步了 10 分，離申請門檻更近了。', '口說練習錄了上百次，終於敢開口了。'], fu:'托福成績出爐，比上次進步不少，目標「出國讀研究所」進度 {p}%。'},
+    {i:'🔎', n:'研究學校和學費', msg:['你整理了想申請的學校清單和學費、生活費預算。', '寫信問了學長姐，知道哪些學校有獎學金。'], fu:'你算出出國兩年大約要 150 萬，決定把錢放在比較穩的地方。'},
+    {i:'✉', n:'寫讀書計畫、申請學校', msg:['讀書計畫改了第五版，教授說這版終於有你的樣子。', '寄出了申請資料，等待的每一天都很緊張。'], fu:'收到第一封面試通知！目標「出國讀研究所」進度 {p}%。'}],
+  safe:[
+    {i:'📒', n:'學記帳、做預算', msg:['用 App 記帳一個月，把支出分成需要和想要。', '做了第一份月預算，月底竟然還有剩。'], fu:'你養成記帳的習慣了，知道每個月的固定支出是多少。'},
+    {i:'🛡', n:'認識保險種類', msg:['研究了醫療險、意外險和壽險的差別。', '發現保險不是越多越好，要買真正需要的。'], fu:'你幫自己整理出「需要的保障清單」，不會被推銷亂買。'},
+    {i:'🗂', n:'整理保單與預備金', msg:['把保單和帳戶整理成一張表，心裡踏實多了。', '算出 6 個月生活費，設成緊急預備金目標。'], fu:'保單和預備金都整理好了，遇到意外也比較不怕。'},
+    {i:'📋', n:'年度財務健檢', msg:['檢查保單、預備金和負債，一項一項打勾。', '把預備金目標從 6 個月提高到 9 個月。'], fu:'財務健檢完成，目標「安穩生活」進度 {p}%。'}],
+  runner:[
+    {i:'👟', n:'加入路跑社', msg:['加入學校路跑社，每週二、四晚上一起練跑。', '第一次跑完 5 公里沒有停下來。'], fu:'跑步成了習慣，體力明顯變好了。健康值 +2。', hp:2},
+    {i:'🏅', n:'挑戰 10 公里路跑', msg:['跑完人生第一場 10K，終點線的歡呼聲讓你忘了腳痠。', '和社團朋友一起報名路跑，互相加油。'], fu:'10K 成績又進步了 3 分鐘。健康值 +2。', hp:2},
+    {i:'🏃', n:'挑戰半程馬拉松', msg:['跑完半程馬拉松 21 公里，累到說不出話但好開心。', '加入跑團，每週六早上一起練長距離。'], fu:'半馬完賽獎牌掛在牆上，每天看都很有成就感。健康值 +2。', hp:2},
+    {i:'🏆', n:'挑戰全程馬拉松', msg:['花了半年練習，終於跑完 42 公里全馬！', '跑全馬讓你學會：長期累積比一時衝刺更重要，跟投資一樣。'], fu:'全馬完賽！朋友都說你是「健康人生」代言人。健康值 +2。', hp:2}],
+  family:[
+    {i:'🍲', n:'週末回家吃飯', msg:['回家吃媽媽煮的飯，冰箱又被塞滿了。', '陪爸爸看了一整個下午的棒球。'], fu:'爸媽說最近你比較常回家，他們很開心。'},
+    {i:'👨‍👩‍👧', n:'帶家人出遊', msg:['帶爸媽去花蓮玩，媽媽拍了好多照片傳到家族群組。', '和家人一起去泡溫泉，聊了好多小時候的事。'], fu:'家人很開心，媽媽一直把出遊的照片拿給親戚看。'},
+    {i:'🎁', n:'第一次用薪水請家人吃飯', msg:['領到薪水後請全家吃大餐，爸爸偷偷紅了眼眶。', '幫爸媽換了新手機，教他們用視訊。'], fu:'你開始每個月固定給爸媽一點孝親費，也記得留給自己。'},
+    {i:'🗓', n:'和家人討論保險與退休', msg:['和爸媽聊了保險和退休規劃，才知道他們也有很多擔心。', '幫家人整理保單，發現有些保障重複了。'], fu:'家人的保單整理好了，目標「照顧家人」進度 {p}%。'}],
+  fire:[
+    {i:'📖', n:'學投資、開證券戶', msg:['開了人生第一個證券戶，研究 ETF 怎麼買。', '讀完一本指數投資的書，決定長期投資。'], fu:'你搞懂了 ETF 和定期定額，準備開始投資。'},
+    {i:'🌱', n:'開始小額定期定額', msg:['每個月 1,000 元定期定額，雖然少但是個開始。', '看到第一次配息入帳，覺得好神奇。'], fu:'定期定額持續扣款中，複利正在慢慢發揮作用。'},
+    {i:'📈', n:'加碼定期定額', msg:['你把定期定額的扣款金額調高了。', '股市大跌時你沒有停扣，反而買到比較多單位。'], fu:'持續投資一年了，目標「提早財務自由」進度 {p}%。'},
+    {i:'🧮', n:'試算 4% 法則', msg:['算了算「4% 法則」：存到年支出的 25 倍就能財務自由。', '你畫出自己的財務自由時間表。'], fu:'離財務自由還有一段路，但方向是對的。目標進度 {p}%。'}]
+};
+
+/* 同一階段的第二個版本：同一階段跨兩、三年時輪流出現，每年都不一樣 */
+const GOAL_ALT = {
+  startup:[['📸', '經營品牌社群帳號', '幫自己的手作小物開了社群帳號，第一篇貼文就有 200 個讚。', '社群帳號的追蹤數越來越多，有店家來詢問合作。'],
+           ['📊', '修創業管理課', '在課堂上學會用「商業模式圖」分析一門生意。', '你寫的商業模式報告被老師拿來當範例。'],
+           ['🧾', '存創業基金', '把每個月的獎金存進「創業基金」帳戶，一毛都不動。', '創業基金越存越多，你開始覺得夢想離自己很近。'],
+           ['🤝', '找合夥人和供應商', '和兩位朋友談合夥，先把股份和分工寫清楚。', '你找到價格實在的供應商，成本可以壓低 15%。']],
+  travel:[['🗺', '做旅行預算表', '把下一趟旅行的交通、住宿、吃飯都列進預算表。', '照著預算旅行，第一次沒有超支！'],
+          ['🛂', '辦護照、存旅費', '辦好了人生第一本護照，開了一個旅費帳戶。', '旅費帳戶存到第一個目標金額了。'],
+          ['🏨', '研究旅遊保險和刷卡回饋', '比較了旅平險和不同信用卡的海外回饋。', '你發現用對信用卡，出國一趟可以省下好幾千元。'],
+          ['🧭', '一個人深度旅行一週', '一個人去了歐洲一週，學會了照顧自己。', '這趟旅行讓你更確定，環遊世界是真的想做的事。']],
+  house:[['💰', '打工存第一桶金', '打工的薪水固定存一半，存下第一個 5 萬。', '你的第一桶金存到了，開始研究怎麼讓錢長大。'],
+         ['📈', '研究定存和 ETF 哪個適合存頭期款', '比較定存和 ETF 的報酬與風險，決定分開放。', '你把頭期款分成「穩的」和「長大的」兩部分。'],
+         ['🔍', '研究實價登錄和地段', '研究了實價登錄，知道捷運站旁邊為什麼比較貴。', '你列出三個「預算內、通勤 30 分鐘內」的區域。'],
+         ['🏡', '和家人討論買房計畫', '和家人討論頭期款和房貸，大家給了你很多建議。', '買房計畫有了時間表，目標「買房頭期款」進度 {p}%。']],
+  study:[['🌐', '參加國際志工或交流活動', '參加國際交流營隊，和外國學生一起做專題。', '你交到幾個外國朋友，英文聊天越來越自然。'],
+         ['🎓', '參加留學說明會', '參加了留學展，問到各校的獎學金和申請時程。', '你把申請時程整理成一張表，貼在書桌前。'],
+         ['💼', '工作累積經驗、存學費', '把工作經驗寫成作品集，申請時可以加分。', '學費存款又多了一些，目標「出國讀研究所」進度 {p}%。'],
+         ['🧑‍🏫', '請教授寫推薦信', '回學校拜訪教授，請他幫你寫推薦信。', '教授答應幫你寫推薦信，還給了你申請建議。']],
+  safe:[['🧧', '把紅包錢存下來', '過年的紅包錢沒有亂花，全部存進活存。', '你第一次有了「應急用」的存款。'],
+        ['💳', '學會正確使用信用卡', '設定信用卡自動扣繳全額，絕對不讓卡債產生。', '信用卡從來沒有遲繳，信用分數穩穩上升。'],
+        ['🧾', '設定自動轉帳存預備金', '設定發薪日自動轉一筆錢到預備金帳戶。', '預備金自己長大了，你幾乎沒感覺到少了錢。'],
+        ['🔒', '檢查帳戶安全、開雙重驗證', '幫網銀和證券帳戶都開了雙重驗證。', '你的帳戶更安全了，詐騙集團很難下手。']],
+  runner:[['🏊', '學游泳', '每週去游泳兩次，終於學會換氣。', '游泳讓你的心肺更好了。健康值 +2。'],
+          ['🚴', '騎腳踏車環島一段', '和朋友騎腳踏車走完一段花東海岸。', '騎完一段環島，腿變得很有力。健康值 +2。'],
+          ['🥗', '規劃健康飲食', '開始自己帶便當，少喝含糖飲料。', '吃得健康又省錢，一舉兩得。健康值 +2。'],
+          ['⛰', '登百岳', '花兩天爬上雪山主峰，看到超美的日出。', '登頂之後，你覺得沒有什麼做不到的。健康值 +2。']],
+  family:[['📞', '每週打電話回家', '每週日晚上固定打電話給爸媽，聊一週的生活。', '爸媽說每週最期待你的電話。'],
+          ['🎂', '幫家人辦生日驚喜', '偷偷幫媽媽辦了生日驚喜派對，媽媽感動到哭。', '那天的照片成了家族群組的頭貼。'],
+          ['🏥', '陪爸媽做健康檢查', '請一天假陪爸媽去做健康檢查。', '檢查結果大致正常，你也比較放心了。'],
+          ['🧺', '安排全家一起旅行', '安排了一趟全家旅行，連阿公阿嬤都一起去。', '全家旅行的回憶，大家聊了好久。']],
+  fire:[['📰', '每天讀財經新聞', '每天花 10 分鐘看財經新聞，慢慢看懂景氣和利率。', '你看新聞時，開始會想「這對股市有什麼影響」。'],
+        ['🧺', '學資產配置', '把錢分成股票、債券和現金三籃，照比例投資。', '你學會每年調整一次比例（再平衡）。'],
+        ['💵', '提高儲蓄率到 40%', '把每個月的儲蓄率從 20% 提高到 40%。', '儲蓄率提高後，投資的錢變多，目標進度 {p}%。'],
+        ['🗓', '每年再平衡投資組合', '把漲太多的股票賣一點、補一點債券，回到原本的比例。', '再平衡讓你在大跌時也不慌，目標進度 {p}%。']]
+};
+Object.entries(GOAL_ALT).forEach(([g, arr]) => arr.forEach((x, k) => { GOAL_STEPS[g][k].alt = {i:x[0], n:x[1], msg:[x[2]], fu:x[3], hp:GOAL_STEPS[g][k].hp}; }));
+const goalStage = y => (y <= 2 ? 0 : y <= 4 ? 1 : y <= 7 ? 2 : 3);
+const pickStep = (steps, y) => { const st = steps[goalStage(y)]; return [2, 4, 6, 9].includes(y) && st.alt ? st.alt : st; };
+Object.entries(GOAL_STEPS).forEach(([g, steps]) => {
+  const a = ACTS.find(x => x.goal === g); if (!a) return;
+  const cur = () => {
+    const y = Math.max((S && S.year) || 1, 1);
+    if (g === 'startup' && S && S.path === 'biz' && isWork(y)) return {i:'🎉', n:'經營自己的店：辦會員活動', msg:['推出集點卡，熟客回來的次數變多了。', '在社群上辦抽獎活動，店裡一個週末多了好多新客人。'], fu:'會員越來越多，店裡的營收更穩定了。'};
+    return pickStep(steps, y);
+  };
+  Object.defineProperty(a, 'i', {get:() => cur().i, configurable:true});
+  Object.defineProperty(a, 'n', {get:() => cur().n, configurable:true});
+  Object.defineProperty(a, 'msg', {get:() => cur().msg, configurable:true});
+  a.stepOf = y => (g === 'startup' && S.path === 'biz' && isWork(y)) ? cur() : pickStep(steps, y);
+  FU[a.id] = () => { const st = a.stepOf(S.year - 1); return {t:st.fu.replace('{p}', goalPct()), hp:st.hp || 0}; };
+});
+/* 去年的成果裡，目標待辦要顯示去年做的那一步的名字 */
+const _followUps21 = followUps;
+followUps = function () {
+  const y = S.year, prev = (S.hist[y - 1] && S.hist[y - 1].acts) || [], fresh = !(S.fu && S.fu[y]);
+  const out = _followUps21.apply(this, arguments);
+  if (fresh) prev.forEach(id => { const a = actOf(id); if (a && a.stepOf) { const nowN = a.n, was = a.stepOf(y - 1); out.forEach(x => { if (x.i === a.i || x.t.indexOf(`<b>${nowN}：</b>`) === 0) { x.i = was.i; x.t = x.t.replace(`<b>${nowN}：</b>`, `<b>${was.n}：</b>`); } }); } });
+  return out;
+};
+
+/* =====================================================
+   v2.0 錢途小鎮改為 2D 平面插畫（黏土玩具風 SVG），不再載入 3D
+   建築會跟著存款、股票、景氣、健康、感情和工作改變；點建築看說明
+===================================================== */
+function town2dSVG(sel) {
+  const L = LIGHTS[S.light] || LIGHTS[2], tot = total(), y = Math.max(S.year, 1);
+  const save = Math.max(S.cash + S.td, 0), lastH = S.hist[S.hist.length - 1] || {}, rP = lastH.rP || 0;
+  const work = isWork(y) && !gradYears(y);
+  const shadow = (x, w, yy = 292) => `<ellipse cx="${x + w / 2}" cy="${yy}" rx="${w / 2 + 6}" ry="7" fill="#000" opacity=".08"/>`;
+  const win = (x, yy, w = 14, h = 16, lit = true) => `<rect x="${x}" y="${yy}" width="${w}" height="${h}" rx="4" fill="${lit ? '#FFF3B8' : '#DDE7F3'}" stroke="#fff" stroke-width="2"/>`;
+  const B = {}, at = {};
+  /* ---- 上排建築（地面 y=290） ---- */
+  // 大學／研究所
+  at.school = [20, 120];
+  B.school = `${shadow(20, 120)}<rect x="20" y="190" width="120" height="100" rx="12" fill="#F7D9B5"/><polygon points="12,196 80,150 148,196" fill="#C8577A" stroke="#C8577A" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="80" cy="180" r="13" fill="#fff" stroke="#C8577A" stroke-width="3"/><path d="M80 172 V180 L86 184" stroke="#3A2E2A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${win(34, 212)}${win(56, 212)}${win(98, 212)}${win(120, 212)}<rect x="68" y="248" width="24" height="42" rx="6" fill="#A0674B"/>
+    ${gradYears(y) ? '<path d="M58 140 L80 130 L102 140 L80 150 Z" fill="#3D4B6B"/><path d="M98 141 v10" stroke="#FFD978" stroke-width="2"/>' : ''}`;
+  // 公司／公家機關／我的店／打工的店
+  at.company = [152, 90];
+  if (S.path === 'biz' && work) B.company = `${shadow(152, 90)}<rect x="152" y="200" width="90" height="90" rx="10" fill="#FFF6EC"/><path d="M146 206 h102 l-8 22 h-86 z" fill="#EE6A4C"/><path d="M154 228 q8 10 16 0 q8 10 16 0 q8 10 16 0 q8 10 16 0 q8 10 16 0 q8 10 14 0" fill="#fff" stroke="#EE6A4C" stroke-width="2"/>
+    <rect x="162" y="244" width="30" height="28" rx="5" fill="#FFF3B8" stroke="#fff" stroke-width="2"/><rect x="204" y="244" width="26" height="46" rx="5" fill="#A0674B"/><rect x="166" y="184" width="62" height="20" rx="8" fill="#3A2E2A"/><text x="197" y="198" text-anchor="middle" font-size="12" fill="#FFD978" font-weight="900">我的店</text>`;
+  else if (S.path === 'gov' && work) B.company = `${shadow(152, 90)}<rect x="152" y="206" width="90" height="84" rx="6" fill="#EEF1F6"/><polygon points="146,210 197,178 248,210" fill="#3D4B6B" stroke="#3D4B6B" stroke-width="6" stroke-linejoin="round"/>
+    ${[162, 182, 202, 222].map(x => `<rect x="${x}" y="216" width="10" height="68" rx="4" fill="#fff"/>`).join('')}<path d="M197 178 V150" stroke="#8C7B70" stroke-width="3"/><path d="M197 150 h20 l-4 6 4 6 h-20z" fill="#EE5F45"/>`;
+  else if (!work) B.company = `${shadow(152, 90)}<rect x="158" y="214" width="80" height="76" rx="10" fill="#E9F7EF"/><path d="M152 220 h92 l-6 -20 h-80 z" fill="#5CC98E"/><circle cx="198" cy="196" r="13" fill="#fff"/><text x="198" y="201" text-anchor="middle" font-size="14">🧋</text>
+    <rect x="166" y="236" width="34" height="28" rx="5" fill="#FFF3B8" stroke="#fff" stroke-width="2"/><rect x="208" y="244" width="22" height="46" rx="5" fill="#A0674B"/>`;
+  else B.company = `${shadow(152, 90)}<rect x="162" y="140" width="70" height="150" rx="10" fill="#9DB8E0"/><rect x="162" y="140" width="70" height="10" rx="5" fill="#7C9BCB"/>
+    ${[0, 1, 2, 3, 4].map(r => [0, 1, 2].map(c => win(170 + c * 20, 156 + r * 24, 12, 14, (r + c + y) % 3 !== 0)).join('')).join('')}<rect x="186" y="270" width="22" height="20" rx="4" fill="#3D4B6B"/>`;
+  // 中央銀行（旗子是景氣燈號）
+  at.cbank = [256, 96];
+  B.cbank = `${shadow(256, 96)}<rect x="256" y="214" width="96" height="76" rx="6" fill="#F3EEE6"/><polygon points="250,218 304,186 358,218" fill="#A99BD6" stroke="#A99BD6" stroke-width="6" stroke-linejoin="round"/>
+    ${[266, 286, 306, 326].map(x => `<rect x="${x}" y="224" width="12" height="60" rx="4" fill="#fff"/>`).join('')}<rect x="252" y="284" width="104" height="8" rx="4" fill="#D9CFC3"/>
+    <path d="M304 186 V146" stroke="#8C7B70" stroke-width="3"/><path d="M304 146 h28 l-6 8 6 8 h-28z" fill="${L.c[0]}"/><path d="M304 154 h14 v8 h-14z" fill="${L.c[1]}" opacity=".9"/>
+    <rect x="262" y="196" width="84" height="16" rx="8" fill="#fff" opacity=".9"/><text x="304" y="208" text-anchor="middle" font-size="11" font-weight="900" fill="#3A2E2A">${esc(L.cb)}</text>`;
+  // 銀行：活存＋定存越多，越大間、金幣越多
+  const tier = save >= 300000 ? 2 : save >= 100000 ? 1 : 0, bw = [70, 82, 92][tier], bh = [70, 92, 112][tier];
+  at.bank = [366, bw];
+  B.bank = `${shadow(366, bw)}<rect x="366" y="${290 - bh}" width="${bw}" height="${bh}" rx="10" fill="#FFE9B8"/>
+    ${tier === 2 ? `<path d="M${366 + 10} ${290 - bh} a${bw / 2 - 10} ${30} 0 0 1 ${bw - 20} 0z" fill="#F2B01E"/>` : `<rect x="360" y="${284 - bh}" width="${bw + 12}" height="14" rx="7" fill="#F2B01E"/>`}
+    <text x="${366 + bw / 2}" y="${310 - bh + (tier === 2 ? 4 : 0)}" text-anchor="middle" font-size="14" font-weight="900" fill="#7A4E00">BANK</text>
+    ${win(374, 300 - bh + 26)}${win(366 + bw - 22, 300 - bh + 26)}<rect x="${366 + bw / 2 - 12}" y="256" width="24" height="34" rx="6" fill="#A0674B"/>
+    ${Array.from({length:Math.min(6, Math.floor(save / 100000))}, (_, i) => `<ellipse cx="${366 + bw + 10}" cy="${286 - i * 6}" rx="10" ry="4" fill="#FFD24D" stroke="#E0A100" stroke-width="1.5"/>`).join('')}`;
+  // 證券交易所：看板顯示去年股票報酬
+  const ex = 366 + bw + 30;
+  at.exch = [ex, 104];
+  B.exch = `${shadow(ex, 104)}<rect x="${ex}" y="176" width="104" height="114" rx="10" fill="#DDF3E6"/><rect x="${ex + 8}" y="186" width="88" height="40" rx="8" fill="#2F3A4A"/>
+    <polyline points="${ex + 14},${rP >= 0 ? 218 : 196} ${ex + 34},${rP >= 0 ? 210 : 204} ${ex + 52},${rP >= 0 ? 214 : 200} ${ex + 70},${rP >= 0 ? 200 : 214} ${ex + 90},${rP >= 0 ? 192 : 220}" fill="none" stroke="${rP >= 0 ? '#5CE08E' : '#FF7A6A'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="${ex + 52}" y="244" text-anchor="middle" font-size="13" font-weight="900" fill="${rP >= 0 ? '#23845F' : '#C8462D'}">${S.hist.length > 1 ? (rP >= 0 ? '▲' : '▼') + Math.abs(rP * 100).toFixed(0) + '%' : '股市'}</text>
+    ${win(ex + 12, 252)}${win(ex + 78, 252)}<rect x="${ex + 40}" y="254" width="24" height="36" rx="6" fill="#3D4B6B"/>`;
+  // 保險公司：盾牌下 10 格，有保險的年份亮起
+  const ix = ex + 124;
+  at.ins = [ix, 70];
+  B.ins = `${shadow(ix, 70)}<rect x="${ix}" y="206" width="70" height="84" rx="10" fill="#E3F1FF"/><path d="M${ix + 35} 168 l22 8 v14 c0 14 -10 22 -22 28 c-12 -6 -22 -14 -22 -28 v-14z" fill="#5BA8F0" stroke="#fff" stroke-width="3"/>
+    <path d="M${ix + 27} 190 l6 6 l12 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${Array.from({length:10}, (_, i) => `<circle cx="${ix + 9 + (i % 5) * 13}" cy="${226 + Math.floor(i / 5) * 14}" r="4.5" fill="${i < S.insuredYears ? '#FFD24D' : '#C9D8E8'}"/>`).join('')}
+    <rect x="${ix + 24}" y="256" width="22" height="34" rx="6" fill="#3D6FA8"/>`;
+  // 醫院：健康值太低會有救護車
+  const hx = ix + 90;
+  at.hosp = [hx, 92];
+  B.hosp = `${shadow(hx, 92)}<rect x="${hx}" y="182" width="92" height="108" rx="10" fill="#FFFFFF"/><rect x="${hx}" y="182" width="92" height="14" rx="7" fill="#FFB3B3"/>
+    <rect x="${hx + 38}" y="204" width="16" height="40" rx="4" fill="#EE5F45"/><rect x="${hx + 26}" y="216" width="40" height="16" rx="4" fill="#EE5F45"/>
+    ${win(hx + 10, 210)}${win(hx + 68, 210)}<rect x="${hx + 34}" y="254" width="24" height="36" rx="6" fill="#9DB8E0"/>
+    ${S.health < 40 ? `<g class="t2-blink"><rect x="${hx + 60}" y="262" width="44" height="26" rx="8" fill="#fff" stroke="#EE5F45" stroke-width="2"/><rect x="${hx + 66}" y="256" width="10" height="7" rx="3" fill="#EE5F45"/><circle cx="${hx + 70}" cy="290" r="5" fill="#3A2E2A"/><circle cx="${hx + 96}" cy="290" r="5" fill="#3A2E2A"/></g>` : S.health >= 80 ? `<text x="${hx + 46}" y="176" text-anchor="middle" font-size="18">💪</text>` : ''}`;
+  /* ---- 下排（道路下方，地面 y=440） ---- */
+  // 我的家
+  const married = S.rom && S.rom.st === 'married';
+  at.home = [30, 150];
+  B.home = y <= 4 || gradYears(y)
+    ? `<ellipse cx="105" cy="442" rx="80" ry="7" fill="#000" opacity=".08"/><rect x="40" y="336" width="130" height="104" rx="10" fill="#F2E3D3"/><rect x="34" y="330" width="142" height="14" rx="7" fill="#C98A5E"/>${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => win(52 + c * 28, 352 + r * 26, 16, 16, (r + c) % 2 === 0)).join('')).join('')}`
+    : married || tot >= 1000000
+    ? `<ellipse cx="105" cy="442" rx="84" ry="7" fill="#000" opacity=".08"/><rect x="36" y="420" width="140" height="20" rx="8" fill="#9FDDB0"/><rect x="52" y="360" width="108" height="72" rx="10" fill="#FFF6EC"/><polygon points="40,366 106,318 172,366" fill="#EE6A4C" stroke="#EE6A4C" stroke-width="8" stroke-linejoin="round"/>${win(64, 378, 22, 20)}${win(124, 378, 22, 20)}<rect x="94" y="396" width="24" height="36" rx="6" fill="#A0674B"/>${married ? '<text x="106" y="352" text-anchor="middle" font-size="16">💞</text>' : ''}<circle cx="40" cy="410" r="12" fill="#7ED6A0"/><circle cx="172" cy="408" r="14" fill="#7ED6A0"/>`
+    : `<ellipse cx="105" cy="442" rx="70" ry="7" fill="#000" opacity=".08"/><rect x="50" y="340" width="110" height="100" rx="10" fill="#E9E1F5"/><rect x="46" y="334" width="118" height="12" rx="6" fill="#A99BD6"/>${[0, 1].map(r => [0, 1, 2].map(c => win(62 + c * 32, 356 + r * 30, 18, 18, c !== 1 || r !== 0)).join('')).join('')}<rect x="94" y="414" width="22" height="26" rx="5" fill="#8E7CC3"/>`;
+  // 公園：你和另一半（或貓咪）
+  const ph = work ? 'work' : 'college';
+  const me = `<g transform="translate(330 432) scale(.3)">${avatarG(S.gender, {mood:S.happy, phase:ph, look:S.look})}</g>`;
+  const mate = romOn() && S.rom.st !== 'none' ? `<g transform="translate(372 432) scale(.3)">${avatarG(S.rom.g || 'f', {mood:Math.min(S.rom.love || 60, 100), ov:{hair:S.rom.hair, shirt:S.rom.shirt}})}</g>` : S.rom && S.rom.st === 'solo' ? '<text x="372" y="432" font-size="22">🐈</text>' : '';
+  at.park = [220, 300];
+  B.park = `<rect x="220" y="350" width="300" height="92" rx="20" fill="#BFE8C8"/><path d="M240 430 Q370 380 500 430" stroke="#F3E3C3" stroke-width="14" fill="none" stroke-linecap="round"/>
+    ${[[244, 370, 18], [282, 364, 22], [468, 366, 22], [500, 376, 16]].map(([x, yy, r]) => `<rect x="${x - 3}" y="${yy}" width="6" height="${30}" rx="3" fill="#A0674B"/><circle cx="${x}" cy="${yy}" r="${r}" fill="#7ED6A0"/><circle cx="${x - r / 3}" cy="${yy - r / 3}" r="${r / 3}" fill="#9BE3B8"/>`).join('')}
+    <rect x="404" y="414" width="44" height="8" rx="4" fill="#C98A5E"/><rect x="408" y="422" width="4" height="12" fill="#A0674B"/><rect x="440" y="422" width="4" height="12" fill="#A0674B"/>
+    ${S.happy >= 80 ? '<text x="352" y="370" font-size="18" class="t2-float">💗</text>' : S.happy < 30 ? '<text x="352" y="372" font-size="18">🌧</text>' : ''}${me}${mate}`;
+  // 信用中心：有卡債紅燈閃
+  at.credit = [560, 130];
+  const debt = S.debt > 0.5;
+  B.credit = `<ellipse cx="625" cy="442" rx="70" ry="7" fill="#000" opacity=".08"/><rect x="566" y="352" width="118" height="88" rx="10" fill="#F5EFFF"/><rect x="580" y="364" width="90" height="30" rx="8" fill="#2F3A4A"/>
+    <text x="625" y="385" text-anchor="middle" font-size="16" font-weight="900" fill="${S.credit >= 700 ? '#5CE08E' : S.credit >= 550 ? '#FFD978' : '#FF7A6A'}">${S.credit}</text>
+    <circle cx="672" cy="346" r="9" fill="${debt ? '#EE5F45' : '#5CC98E'}" class="${debt ? 't2-blink' : ''}"/><rect x="613" y="408" width="24" height="32" rx="6" fill="#8E7CC3"/>${win(580, 408)}${win(656, 408)}`;
+  /* ---- 組合 ---- */
+  const names = TOWN.names, order = ['school', 'company', 'cbank', 'bank', 'exch', 'ins', 'hosp', 'home', 'park', 'credit'];
+  const labelY = {school:140, company:S.path === 'biz' && work ? 176 : work && S.path !== 'gov' ? 132 : 170, cbank:140, bank:270 - bh, exch:166, ins:160, hosp:166, home:312, park:342, credit:330};
+  const label = id => { const [x, w] = at[id]; const n = townName(id), tw = n.length * 13 + 16; return `<g class="t2-tag"><rect x="${x + w / 2 - tw / 2}" y="${labelY[id] - 16}" width="${tw}" height="20" rx="10" fill="#fff" opacity=".95"/><text x="${x + w / 2}" y="${labelY[id] - 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#3A2E2A">${n}${S.townSeen && S.townSeen[id] ? '' : ' ✨'}</text></g>`; };
+  return `<svg viewBox="0 0 800 460" class="town2d" role="img" aria-label="錢途小鎮">
+    <defs><linearGradient id="t2sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S.light >= 3 ? '#C9D6EA' : '#BFE6FF'}"/><stop offset="1" stop-color="#FFF4E6"/></linearGradient></defs>
+    <rect width="800" height="300" fill="url(#t2sky)"/><circle cx="730" cy="56" r="26" fill="${S.light <= 1 ? '#FFB84D' : '#FFE38A'}" opacity=".9"/>
+    <g class="t2-cloud"><ellipse cx="120" cy="60" rx="38" ry="14" fill="#fff"/><ellipse cx="148" cy="52" rx="24" ry="14" fill="#fff"/></g>
+    <g class="t2-cloud slow"><ellipse cx="520" cy="80" rx="44" ry="15" fill="#fff" opacity=".9"/><ellipse cx="552" cy="70" rx="26" ry="14" fill="#fff" opacity=".9"/></g>
+    ${S.light >= 4 ? Array.from({length:18}, (_, i) => `<line x1="${(i * 47) % 800}" y1="${(i * 31) % 200}" x2="${(i * 47) % 800 - 6}" y2="${(i * 31) % 200 + 14}" stroke="#7FA7D9" stroke-width="2" class="t2-rain"/>`).join('') : ''}
+    <rect y="288" width="800" height="172" fill="#CFEFD2"/><rect y="296" width="800" height="44" fill="#9AA5B4"/><rect y="292" width="800" height="6" fill="#E7E1D8"/><rect y="338" width="800" height="6" fill="#E7E1D8"/>
+    ${Array.from({length:16}, (_, i) => `<rect x="${i * 52 + 8}" y="316" width="26" height="4" rx="2" fill="#fff" opacity=".8"/>`).join('')}
+    <g class="t2-car"><rect x="0" y="302" width="40" height="18" rx="7" fill="#FF8FAB"/><rect x="8" y="296" width="22" height="10" rx="4" fill="#FFD6E0"/><circle cx="10" cy="322" r="5" fill="#3A2E2A"/><circle cx="30" cy="322" r="5" fill="#3A2E2A"/></g>
+    ${order.map(id => `<g class="t2-b ${sel === id ? 'sel' : ''}" data-id="${id}" tabindex="0">${B[id]}<rect x="${at[id][0] - 6}" y="${id === 'park' ? 346 : ['home', 'credit'].includes(id) ? 320 : 130}" width="${at[id][1] + 12}" height="${id === 'park' ? 100 : ['home', 'credit'].includes(id) ? 124 : 166}" fill="transparent"/></g>`).join('')}
+    ${names ? order.map(label).join('') : ''}
+  </svg>`;
+}
+openTown = function () {
+  const back = lastScreen === 's-town' ? 's-news' : lastScreen;
+  S.townSeen = S.townSeen || {};
+  $('#s-town').innerHTML = `<div class="box">
+    <div class="row" style="justify-content:space-between"><h2>🏙 錢途小鎮</h2><button class="btn small" onclick="show('${back}')">◀ 返回</button></div>
+    <p class="muted">點建築看看你的錢在哪裡。建築會跟著你的存款、股票、景氣、健康、感情和工作改變。</p>
+    <div class="town2d-wrap" id="t2Wrap"></div>
+    <div class="row mt"><button class="btn small ${TOWN.names ? 'green' : 'gray'}" id="townNames">名牌：${TOWN.names ? '開' : '關'}</button><span class="muted">已探索 <b id="townCnt"></b> / ${TOWN_B.length} 棟（✨ 是還沒點過的）</span></div>
+    <div class="town-info" id="townInfo"><p>👆 點一棟建築開始探索。</p></div></div>`;
+  const draw = () => {
+    $('#t2Wrap').innerHTML = town2dSVG(TOWN.sel);
+    $('#townCnt').textContent = Object.keys(S.townSeen).length;
+    $('#t2Wrap').querySelectorAll('.t2-b').forEach(g => { g.onclick = () => pick(g.dataset.id); g.onkeydown = e => { if (e.key === 'Enter') pick(g.dataset.id); }; });
+  };
+  const pick = id => {
+    TOWN.sel = id; S.townSeen[id] = 1;
+    $('#townInfo').innerHTML = `<h3>${townName(id)}</h3>${townInfo(id)}`; BGM.sfx('light'); draw();
+    if (Object.keys(S.townSeen).length >= TOWN_B.length) { unlock('explorer'); flushBadges(300); }
+    if (window.innerWidth < 700) $('#townInfo').scrollIntoView({block:'nearest', behavior:'smooth'});
+  };
+  $('#townNames').onclick = () => { TOWN.names = !TOWN.names; $('#townNames').textContent = `名牌：${TOWN.names ? '開' : '關'}`; $('#townNames').className = `btn small ${TOWN.names ? 'green' : 'gray'}`; draw(); };
+  show('s-town'); draw();
+};
+</script>
+<script>
+/* ---------- v2.1 自訂角色外觀：膚色、髮型、髮色、衣服、配飾 ---------- */
+function lookEditorHTML(look, g) {
+  const sw = (key, arr, isColor) => arr.map((v, i) => { const val = isColor ? i : v[0], on = look[key] === val; return isColor
+    ? `<button class="lk-sw ${on ? 'on' : ''}" data-k="${key}" data-v="${i}" style="background:${v}" aria-label="${key} ${i + 1}"></button>`
+    : `<button class="lk-chip ${on ? 'on' : ''}" data-k="${key}" data-v="${v[0]}">${v[1]}</button>`; }).join('');
+  return `<div class="look-ed"><div class="look-pv">${avatarSVG(g, {mood:85, phase:'college', look})}</div>
+    <div class="look-opts">
+      <div class="lk-row"><b>膚色</b><div>${sw('skin', LOOK.skin, true)}</div></div>
+      <div class="lk-row"><b>髮型</b><div>${sw('hairStyle', LOOK.hairStyle)}</div></div>
+      <div class="lk-row"><b>髮色</b><div>${sw('hair', LOOK.hair, true)}</div></div>
+      <div class="lk-row"><b>衣服</b><div>${sw('outfit', LOOK.outfit)}</div></div>
+      <div class="lk-row"><b>顏色</b><div>${sw('color', LOOK.color, true)}</div></div>
+      <div class="lk-row"><b>配飾</b><div>${sw('acc', LOOK.acc)}</div></div>
+      <button class="btn small gray lk-rand">🎲 隨機搭配</button>
+    </div></div>`;
+}
+function mountLookEditor(box, getG, look, onChange) {
+  const draw = () => {
+    box.innerHTML = lookEditorHTML(look, getG());
+    box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; look[k] = ['skin', 'hair', 'color'].includes(k) ? +b.dataset.v : b.dataset.v; look.touched = true; try { BGM.sfx('click'); } catch (e) {} draw(); onChange && onChange(); });
+    box.querySelector('.lk-rand').onclick = () => { const r = a => Math.floor(Math.random() * a.length); look.skin = r(LOOK.skin); look.hair = r(LOOK.hair); look.hairStyle = LOOK.hairStyle[r(LOOK.hairStyle)][0]; look.outfit = LOOK.outfit[r(LOOK.outfit)][0]; look.color = r(LOOK.color); look.acc = LOOK.acc[r(LOOK.acc)][0]; look.touched = true; draw(); onChange && onChange(); };
+  };
+  draw();
+  return draw;
+}
+/* 建立角色畫面 */
+(() => {
+  const anchor = document.querySelector('#s-create .gender-pick');
+  if (!anchor) return;
+  const note = anchor.nextElementSibling;
+  (note || anchor).insertAdjacentHTML('afterend', '<h3 id="lookH">2. 打扮你的角色</h3><div id="lookBox"></div>');
+  document.querySelectorAll('#s-create h3').forEach(h => { h.textContent = h.textContent.replace(/^2\. 輸入名字/, '3. 輸入名字').replace(/^3\. 遊戲模式/, '4. 遊戲模式'); });
+})();
+let lookRedraw = null;
+const _goCreate21 = goCreate;
+goCreate = function () {
+  _goCreate21.apply(this, arguments);
+  draft.look = lookDefault(draft.gender || 'm');
+  const box = document.getElementById('lookBox');
+  if (box) lookRedraw = mountLookEditor(box, () => draft.gender || 'm', draft.look, () => { const g = draft.gender || 'm'; drawSprite($(g === 'm' ? '#pvM' : '#pvF'), g, {mood:80, phase:'college', look:draft.look}); });
+};
+const _pickGender21 = pickGender;
+pickGender = function (g) {
+  _pickGender21.apply(this, arguments);
+  if (draft.look && !draft.look.touched) Object.assign(draft.look, lookDefault(g));
+  if (lookRedraw) lookRedraw();
+  if (draft.look) { drawSprite($('#pvM'), 'm', {mood:g === 'm' ? 80 : 50, phase:'college', look:g === 'm' ? draft.look : null}); drawSprite($('#pvF'), 'f', {mood:g === 'f' ? 80 : 50, phase:'college', look:g === 'f' ? draft.look : null}); }
+};
+const _newState21 = newState;
+newState = function () {
+  const st = _newState21.apply(this, arguments);
+  const l = draft.look ? {...draft.look} : lookDefault(st.gender); delete l.touched; st.look = l;
+  return st;
+};
+
+/* =====================================================
+   v2.3 全面改用手繪插畫（墨線繪本風）：和 index.html 同一層的 art 資料夾有圖片就用，沒有就維持程式畫的
+   title 標題、m_/f_ college・work・grad 角色、room_dorm／room_flat 房間、town 小鎮、ending 結局、pig 吉祥物
+===================================================== */
+const ART = {}, ART_CLEAR = {};
+const ART_VER = '1';
+const ART_CARDS = {'複利':'card_compound', '分散投資':'card_diversify', '緊急預備金':'card_emergency', '通貨膨脹':'card_inflation', '循環利息':'card_credit', 'ETF':'card_etf', '72法則':'card_rule72', '投資詐騙':'card_scam'};
+const ART_LIST = ['title', 'm_college', 'm_work', 'm_grad', 'f_college', 'f_work', 'f_grad', 'm_faces', 'f_faces', 'partner_m', 'partner_f', 'npc_teacher', 'npc_banker',
+  'room_dorm', 'room_flat', 'bg_campus', 'bg_bank', 'bg_shop', 'town', 'ending', 'pig', 'icons', ...Object.values(ART_CARDS)];
+const faceIdx = (mood, mask) => mask ? 3 : mood >= 70 ? 0 : mood >= 30 ? 1 : 2;
+/* 表情 2×2、圖示 4×4：一張圖切成小格 */
+const spriteCSS = (src, n, i) => `background-image:url(${src});background-size:${n * 100}% ${n * 100}%;background-position:${(i % n) / (n - 1) * 100}% ${Math.floor(i / n) / (n - 1) * 100}%`;
+const faceHTML = (g, i, size = 40) => ART[g + '_faces'] ? `<span class="art-face" style="width:${size}px;height:${size}px;${spriteCSS(ART[g + '_faces'], 2, i)}"></span>` : '';
+const iconHTML = (i, size = 20) => ART.icons ? `<span class="art-icon" style="width:${size}px;height:${size}px;${spriteCSS(ART.icons, 4, i)}"></span>` : '';
+const faceSVG = (g, i, r) => `<svg x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" viewBox="${(i % 2) * 100} ${Math.floor(i / 2) * 100} 100 100" style="overflow:hidden" overflow="hidden"><image href="${artRef(g + '_faces')}" width="200" height="200" preserveAspectRatio="none"/></svg>`;
+const artWait = [];
+function loadArt(name) {
+  // 轉成 data URL：結局卡要把畫面畫進 canvas，外部圖片連結會畫不出來
+  const get = ext => fetch(`art/${name}.${ext}?v=${ART_VER}`).then(r => (r.ok ? r.blob() : null)).catch(() => null);
+  return get('jpg').then(b => b || get('png')).then(b => b && b.type.startsWith('image') ? new Promise(ok => { const fr = new FileReader(); fr.onload = () => { ART[name] = fr.result;
+      // 角落是透明的就不用「色彩增值」去白底
+      const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 4, 4, 0, 0, 4, 4); ART_CLEAR[name] = x.getImageData(0, 0, 1, 1).data[3] < 20; } catch (e) {} ok(); }; im.onerror = ok; im.src = fr.result; }; fr.readAsDataURL(b); }) : null).catch(() => null);
+}
+let ART_TOK = false, FACE_ID = 0;   // 舊房間的程式會把 id 加尾碼，圖片資料要先用代號，畫完再換回來
+const artRef = n => (ART_TOK ? `@@${n}@@` : ART[n]);
+const charKey = (g, ph) => ART[`${g}_${ph}`] ? `${g}_${ph}` : ART[`${g}_college`] ? `${g}_college` : null;
+const charArt = (g, ph) => { const k = charKey(g, ph); return k ? artRef(k) : null; };
+const hasCharArt = () => !!(ART.m_college || ART.f_college);
+const moodEmoji = (mood, mask) => mask ? '😷' : mood >= 70 ? '😄' : mood >= 30 ? '🙂' : '😢';
+
+/* 角色：有插畫就用插畫（腳底中心在原點，高約 186），右上角用表情小圖示表示心情 */
+const _avatarG23 = avatarG;
+avatarG = function (g, opt = {}) {
+  const src = (opt.ov && ART['partner_' + g] && artRef('partner_' + g)) || charArt(g, opt.phase === 'work' ? 'work' : opt.phase === 'grad' ? 'grad' : 'college');
+  if (!src) return _avatarG23.apply(this, arguments);
+  const fid = 'fc' + (++FACE_ID), bubble = ART[g + '_faces'] ? `<g transform="translate(38 -167)"><circle r="17" fill="#fff" stroke="#E8DCCF" stroke-width="2"/><clipPath id="${fid}"><circle r="15"/></clipPath><g clip-path="url(#${fid})">${faceSVG(g, faceIdx(opt.mood ?? 60, opt.mask), 15)}</g></g>` : null;
+  const key = (opt.ov && ART['partner_' + g]) ? 'partner_' + g : charKey(g, opt.phase === 'work' ? 'work' : opt.phase === 'grad' ? 'grad' : 'college');
+  return `<image href="${src}" x="-66" y="-190" width="132" height="192" preserveAspectRatio="xMidYMax meet"${ART_CLEAR[key] ? '' : ' style="mix-blend-mode:multiply"'}/>`
+    + (opt.ov ? '' : bubble || `<g transform="translate(38 -168)"><circle r="15" fill="#fff" stroke="#E8DCCF" stroke-width="2"/><text y="6" text-anchor="middle" font-size="17">${moodEmoji(opt.mood ?? 60, opt.mask)}</text></g>`);
+};
+
+/* 房間：有房間插畫就用插畫當背景，角色和另一半照樣會走動 */
+const _buildRoomSVG23 = buildRoomSVG;
+buildRoomSVG = function (V) {
+  const bg = (!V.work || V.grad) ? (ART.room_dorm || ART.room_flat) : (ART.room_flat || ART.room_dorm);
+  if (!bg) { ART_TOK = true; let out; try { out = _buildRoomSVG23.apply(this, arguments); } finally { ART_TOK = false; } return out.replace(/@@(\w+)@@/g, (m, n) => ART[n] || ''); }
+  const ph = V.work && !V.grad ? 'work' : 'college', dating = V.rom && (V.rom.st === 'dating' || V.rom.st === 'married');
+  const badges = [V.tot >= 1000000 ? '💰' : V.tot >= 300000 ? '🐷' : '', V.debt > 0.5 ? '🧾' : '', V.health >= 85 ? '🏋' : V.health < 40 ? '💊' : '', V.rom && V.rom.st === 'solo' ? '🐈' : '', V.rom && V.rom.st === 'married' ? '💍' : ''].filter(Boolean);
+  return `<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+    <image href="${bg}" x="0" y="0" width="640" height="300" preserveAspectRatio="xMidYMid slice"/>
+    ${V.L >= 4 ? '<rect width="640" height="300" fill="#5B7BA8" opacity=".12"/>' : V.L <= 0 ? '<rect width="640" height="300" fill="#FF9A4D" opacity=".08"/>' : ''}
+    <ellipse cx="${chX(V.cx)}" cy="262" rx="40" ry="8" fill="#000" opacity=".12" class="rr"/>
+    ${dating ? `<g id="rP">${avatarG(V.rom.g || (V.g === 'm' ? 'f' : 'm'), {mood:70, phase:ph, ov:{hair:V.rom.hair, shirt:V.rom.shirt}})}</g>` : ''}
+    <g id="rC">${avatarG(V.g, {mood:V.happy, phase:ph, mask:V.health < 40})}</g><g id="rFx"></g><g id="rH"></g>
+    ${badges.length ? `<g transform="translate(14 14)"><rect width="${badges.length * 30 + 10}" height="36" rx="18" fill="#fff" opacity=".85"/>${badges.map((b, i) => `<text x="${20 + i * 30}" y="25" text-anchor="middle" font-size="20">${b}</text>`).join('')}</g>` : ''}
+  </svg>`;
+};
+const _placeRoom23 = placeRoom;
+placeRoom = function (svg) {
+  if (svg && hasCharArt()) ['rC', 'rP'].forEach(id => { const g = svg.querySelector('#' + id); if (g && g.hasAttribute('filter')) g.removeAttribute('filter'); });
+  const r = _placeRoom23.apply(this, arguments);
+  // 有房間插畫時，角色放大一點、站低一點，比例比較像在房間裡
+  if (svg && svg.querySelector('image[preserveAspectRatio="xMidYMid slice"]')) ['rC', 'rP'].forEach(id => { const g = svg.querySelector('#' + id); if (!g) return; const t = g.getAttribute('transform') || ''; g.setAttribute('transform', t.replace(/translate\(([-\d.]+) ([-\d.]+)\)/, (m, x, y) => `translate(${x} ${+y + 28})`).replace(/scale\(([-\d.]+) ([-\d.]+)\)/, (m, a, b) => `scale(${a * 1.35} ${b * 1.35})`)); });
+  return r;
+};
+const _sceneSpots23 = sceneSpots;
+sceneSpots = function (V) { return ((!V.work || V.grad) ? (ART.room_dorm || ART.room_flat) : (ART.room_flat || ART.room_dorm)) ? [] : _sceneSpots23.apply(this, arguments); };
+
+/* 小鎮：有小鎮插畫就用插畫，建築改成下面的按鈕 */
+const _openTown23 = openTown;
+openTown = function () {
+  if (!ART.town) return _openTown23.apply(this, arguments);
+  const back = lastScreen === 's-town' ? 's-news' : lastScreen;
+  S.townSeen = S.townSeen || {};
+  $('#s-town').innerHTML = `<div class="box">
+    <div class="row" style="justify-content:space-between"><h2>🏙 錢途小鎮</h2><button class="btn small" onclick="show('${back}')">◀ 返回</button></div>
+    <img class="town-art" src="${ART.town}" alt="錢途小鎮">
+    <p class="muted">點下面的建築，看看你的錢在哪裡。已探索 <b id="townCnt">${Object.keys(S.townSeen).length}</b> / ${TOWN_B.length} 棟（✨ 是還沒點過的）</p>
+    <div class="town-btns">${TOWN_B.map(b => `<button class="btn small town-b" data-id="${b.id}">${townName(b.id)}${S.townSeen[b.id] ? '' : ' ✨'}</button>`).join('')}</div>
+    <div class="town-info" id="townInfo"><p>👆 點一棟建築開始探索。</p></div></div>`;
+  $('#s-town').querySelectorAll('.town-b').forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.id; S.townSeen[id] = 1; btn.textContent = townName(id);
+    $('#s-town').querySelectorAll('.town-b').forEach(x => x.classList.toggle('green', x === btn));
+    $('#townInfo').innerHTML = `<h3>${townName(id)}</h3>${townInfo(id)}`; $('#townCnt').textContent = Object.keys(S.townSeen).length; BGM.sfx('light');
+    if (Object.keys(S.townSeen).length >= TOWN_B.length) { unlock('explorer'); flushBadges(300); }
+  });
+  show('s-town');
+};
+
+/* 吉祥物、結局 */
+const _pigSVG22 = pigSVG;
+pigSVG = function () { return ART.pig ? `<img class="pig-art" src="${ART.pig}" alt="錢錢">` : _pigSVG22.apply(this, arguments); };
+const _renderEnd22 = renderEnd;
+renderEnd = function () {
+  const r = _renderEnd22.apply(this, arguments);
+  if (ART.ending) { const box = document.querySelector('#s-end .box'); if (box && !box.querySelector('.end-art')) box.insertAdjacentHTML('afterbegin', `<img class="end-art" src="${ART.ending}" alt="">`); }
+  return r;
+};
+
+
+/* NPC：快問快答的老師、理專抉擇卡 */
+const _askQuiz23 = askQuiz;
+askQuiz = function () {
+  const r = _askQuiz23.apply(this, arguments);
+  if (ART.npc_teacher) { const m = [...document.querySelectorAll('.modal')].pop(); if (m && !m.querySelector('.npc-art')) m.insertAdjacentHTML('afterbegin', `<div class="npc-row"><img class="npc-art" src="${ART.npc_teacher}" alt=""><div class="npc-say">老師出題囉！想清楚再作答～</div></div>`); }
+  return r;
+};
+const _showChoice23 = showChoice;
+showChoice = function (card) {
+  const r = _showChoice23.apply(this, arguments);
+  if (card && card.id === 14 && ART.npc_banker) { const m = [...document.querySelectorAll('.modal')].pop(); if (m && !m.querySelector('.npc-art')) m.insertAdjacentHTML('afterbegin', `<div class="npc-row"><img class="npc-art" src="${ART.npc_banker}" alt=""><div class="npc-say">「這檔基金去年賺 30% 喔！」</div></div>`); }
+  return r;
+};
+/* 小鎮建築說明：有場景插畫就放在說明上方 */
+const _townInfo23 = townInfo;
+townInfo = function (id) {
+  const work = S && isWork(S.year) && !gradYears(S.year);
+  const bg = id === 'school' ? ART.bg_campus : id === 'bank' ? ART.bg_bank : id === 'company' && (!work || S.path === 'biz') ? ART.bg_shop : null;
+  const npc = id === 'bank' && ART.npc_banker ? `<img class="npc-art sm" src="${ART.npc_banker}" alt="">` : '';
+  return (bg ? `<div class="town-bg"><img src="${bg}" alt="">${npc}</div>` : npc ? `<div class="npc-row"><img class="npc-art" src="${ART.npc_banker}" alt=""><div class="npc-say">「存款、定存都可以找我辦喔！」</div></div>` : '') + _townInfo23.apply(this, arguments);
+};
+/* 名詞小問號：有知識圖卡就一起顯示 */
+const _openTip23 = openTip;
+openTip = function (el) {
+  _openTip23.apply(this, arguments);
+  const f = ART_CARDS[el.dataset.t], tip = [...document.querySelectorAll('.tip')].pop();
+  if (f && ART[f] && tip && !tip.querySelector('.tip-card')) { tip.insertAdjacentHTML('afterbegin', `<img class="tip-card" src="${ART[f]}" alt="">`);
+    const fit = () => { const r = tip.getBoundingClientRect(), over = r.bottom - window.innerHeight + 8; if (over > 0) tip.style.top = (parseFloat(tip.style.top) - Math.min(over, r.top - 8)) + 'px'; };
+    const im = tip.querySelector('.tip-card'); im.complete ? fit() : im.addEventListener('load', fit); }
+};
+/* 狀態列表情、圖示 */
+const _renderHud23 = renderHud;
+renderHud = function () {
+  const r = _renderHud23.apply(this, arguments);
+  try { if (S && ART[S.gender + '_faces']) { const y = Math.max(S.year, 1); $('#hudAvatar').innerHTML = faceHTML(S.gender, faceIdx(S.happy, S.health < 40), 40); } } catch (e) {}
+  return r;
+};
+function applyIcons() {
+  if (!ART.icons) return;
+  const hud = document.getElementById('hud'); if (!hud || hud.dataset.icons) return; hud.dataset.icons = 1;
+  const map = [['💰', 0], ['💗', 2], ['💪', 3], ['💳', 4], ['🏅', 5]];
+  hud.querySelectorAll('.stat').forEach(st => { map.forEach(([e, i]) => { if (st.innerHTML.includes(e)) st.innerHTML = st.innerHTML.replace(e, iconHTML(i, 18)); }); const sw = st.querySelector('.sw'); if (sw && st.textContent.includes('負債')) sw.outerHTML = iconHTML(1, 18); });
+}
+const ICON_K = {fun:6, sav:7, dep:8, bond:9, stk:10, ins:11};
+const _goAlloc23 = goAlloc;
+goAlloc = function () {
+  const r = _goAlloc23.apply(this, arguments);
+  if (ART.icons) KEYS.forEach(k => { const sw = document.querySelector(`label[for="sl-${k}"] .sw`); if (sw) sw.outerHTML = iconHTML(ICON_K[k], 22); });
+  return r;
+};
+
+/* 圖片載入完成後：更新標題、角色卡、吉祥物；有角色插畫就拿掉自訂外觀 */
+Promise.all(ART_LIST.map(loadArt)).then(() => {
+  if (!Object.keys(ART).length) return;
+  document.body.classList.toggle('has-char-art', hasCharArt());
+  if (hasCharArt()) document.querySelectorAll('#s-create h3').forEach(h => { h.textContent = h.textContent.replace(/^3\. 輸入名字/, '2. 輸入名字').replace(/^4\. 遊戲模式/, '3. 遊戲模式'); });
+  const t = document.querySelector('#s-title .title-logo');
+  if (ART.title && t && !document.querySelector('.title-art')) { t.insertAdjacentHTML('beforebegin', `<img class="title-art" src="${ART.title}" alt="十年錢途主視覺">`); document.body.classList.add('has-title-art'); }
+  else if (hasCharArt()) { try { drawSprite($('#tM'), 'm', {mood:80, phase:'college'}); drawSprite($('#tF'), 'f', {mood:80, phase:'college'}); } catch (e) {} }
+  ['m', 'f'].forEach(g => { const src = charArt(g, 'college'), card = document.querySelector(`#s-create .gcard[data-g="${g}"]`); if (src && card && !card.querySelector('.gcard-art')) { card.insertAdjacentHTML('afterbegin', `<img class="gcard-art" src="${src}" alt="">`); card.classList.add('has-art'); } });
+  try { const p = document.getElementById('mPig'); if (p && ART.pig) drawPig(p); } catch (e) {}
+  applyIcons();
+  try { if (S) { renderHud(); const sc = document.querySelector('section.screen:not(.hidden) .scene, #s-news .scene'); if (sc) { sc._rk = null; drawScene(sc); } } } catch (e) {}
+});
+try { if (!S && document.getElementById('s-title') && !document.getElementById('s-title').classList.contains('hidden')) renderTitle(); } catch (e) {}
+</script>
+<script>
+/* =====================================================
    課堂模式（v1.7）：老師大螢幕＋學生手機，全班同步
    - 連線：Firebase Realtime Database（或 ?local=1 本機示範）
    - 老師控場：開始 → 第 N 年 → 公布結果 → 下一年 … → 最終排名
@@ -4518,7 +5654,7 @@ const FIREBASE_CONFIG = null;   // 可直接貼上 Firebase 設定物件，學�
 const CR = (() => {
   const FB_VER = '10.12.2';
   const QS = new URLSearchParams(location.search);
-  const st = {role:null, code:null, net:null, meta:{}, players:{}, ans:{}, pid:null, pending:null, local:false, cfg:null, lastShown:{}, prevScore:{}};
+  const st = {role:null, code:null, net:null, meta:{}, players:{}, ans:{}, pid:null, pending:null, local:false, cfg:null, lastShown:{}, prevScore:{}, dur:parseInt(localStorage.getItem('cr_dur') || '180', 10), recv:{}, doneYear:0, auto:null};
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const fmt = v => '$' + Math.round(v || 0).toLocaleString('en-US');
   const ss = {get:k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set:(k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }};
@@ -4526,8 +5662,8 @@ const CR = (() => {
   const hue = id => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) % 360; return x; };
   const rngOf = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
   const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); });
-  const ava = (g, size = 40) => {
-    try { if (typeof avatarSVG === 'function') { const a = avatarSVG(g, {mood:80, phase:'college'}); if (a) return `<span class="cr-ava" style="width:${size}px;height:${size}px">${a}</span>`; } } catch (e) {}
+  const ava = (g, size = 40, look) => {
+    try { if (typeof avatarSVG === 'function') { const a = avatarSVG(g, {mood:80, phase:'college', look}); if (a) return `<span class="cr-ava" style="width:${size}px;height:${size}px">${a}</span>`; } } catch (e) {}
     return `<span class="cr-ava emo" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .78)}px">${g === 'f' ? '👧' : '👦'}</span>`;
   };
 
@@ -4694,8 +5830,8 @@ const CR = (() => {
         <div class="cr-lobby">
           <div class="cr-joinbox"><div class="muted">用手機掃描 QR code，或打開連結輸入</div><div class="cr-bigcode">${h(st.code)}</div>
             <div id="crQR" class="cr-qr"></div><div class="cr-url">${h(joinURL())}</div></div>
-          <div class="cr-lobby-r"><h2>已加入 ${n} 人</h2><div class="cr-chips">${ps.map(p => `<span class="cr-chip" style="--h:${hue(p.id)}">${ava(p.g, 34)}${h(p.name)}</span>`).join('') || '<p class="muted">等同學加入中…</p>'}</div>
-          <button class="btn green big mt" ${n ? '' : 'disabled'} onclick="CR.hostStart()">開始十年之旅 ▶</button>
+          <div class="cr-lobby-r"><h2>已加入 ${n} 人</h2><div class="cr-chips">${ps.map(p => `<span class="cr-chip" style="--h:${hue(p.id)}">${ava(p.g, 34, p.look)}${h(p.name)}</span>`).join('') || '<p class="muted">等同學加入中…</p>'}</div>
+          <div class="mt">${durSel()}</div><button class="btn green big mt" ${n ? '' : 'disabled'} onclick="CR.hostStart()">開始十年之旅 ▶</button>
           <p class="muted">學生加入後會先做投資人測驗、選人生目標；老師按開始，大家才會進入第 1 年。</p></div>
         </div></div>`;
       drawQR();
@@ -4706,10 +5842,12 @@ const CR = (() => {
         <div class="cr-year"><div class="cr-yl">第 <b>${y}</b> / 10 年・${age} 歲</div>
           <div class="cr-light">${lamp(L)}<span>${h(L.n)}・${h(L.s || '')}</span></div>
           <h1 class="cr-head">${h(L.head)}</h1><p class="cr-say">${h(L.say || '')}</p>
+          <div id="crTimer"></div>
           <div class="cr-prog"><i style="width:${n ? done.length / n * 100 : 0}%"></i><span>完成 ${done.length} / ${n}</span></div>
-          <div class="cr-chips">${ps.map(p => `<span class="cr-chip ${(p.y || 0) >= y ? 'ok' : ''}" style="--h:${hue(p.id)}">${ava(p.g, 30)}${h(p.name)}${(p.y || 0) >= y ? ' ✓' : ''}</span>`).join('')}</div>
-          <div class="row mt"><button class="btn big ${done.length >= n ? 'green' : ''}" onclick="CR.hostReveal()">📊 公布第 ${y} 年結果</button></div>
-          <p class="muted">${done.length >= n ? '全班都完成了！' : '還沒完成的同學可以繼續玩，結果公布後也能補完。'}</p></div></div>`;
+          <div class="cr-chips">${ps.map(p => `<span class="cr-chip ${(p.y || 0) >= y ? 'ok' : ''}" style="--h:${hue(p.id)}">${ava(p.g, 30, p.look)}${h(p.name)}${(p.y || 0) >= y ? ' ✓' : ''}</span>`).join('')}</div>
+          <div class="row mt" style="justify-content:center"><button id="crReveal" class="btn big ${done.length >= n ? 'green' : ''}" onclick="CR.hostReveal()">📊 公布第 ${y} 年結果</button>${m.dur ? '<button class="btn small" onclick="CR.extend()">＋1 分鐘</button>' : ''}${durSel()}</div>
+          <p class="muted">${done.length >= n ? '全班都完成了！' : m.dur ? '時間到時，還沒完成的同學手機會自動用目前的設定完成這一年。' : '還沒完成的同學可以繼續玩，結果公布後也能補完。'}</p></div></div>`;
+      hostTimer();
     } else if (m.status === 'reveal') {
       const y = m.year;
       el.innerHTML = `<div class="cr-host">${top}
@@ -4737,8 +5875,8 @@ const CR = (() => {
     const ps = ranked(), max = Math.max(50, ...ps.map(p => p.score || 0)), min = Math.min(0, ...ps.map(p => p.score || 0));
     const pos = s => 4 + ((s - min) / (max - min || 1)) * 84;
     const pod = ps.slice(0, 3);
-    box.innerHTML = `<div class="cr-podium">${[1, 0, 2].map(i => pod[i] ? `<div class="cr-pod p${i + 1}">${ava(pod[i].g, i ? 56 : 72)}<b>${h(pod[i].name)}</b><span>${pod[i].score || 0} 分</span><div class="cr-pod-b">${['🥇', '🥈', '🥉'][i]}</div></div>` : '').join('')}</div>
-      <div class="cr-race">${ps.slice(0, 40).map((p, i) => `<div class="cr-lane"><span class="cr-rk">${i + 1}</span><span class="cr-ln">${h(p.name)}</span><div class="cr-track"><div class="cr-runner" data-id="${h(p.id)}" style="left:${animate ? pos(st.prevScore[p.id] ?? min) : pos(p.score || 0)}%;--h:${hue(p.id)}">${ava(p.g, 34)}</div><div class="cr-flag">🏁</div></div><span class="cr-sc">${p.score || 0}<small>${fmt(p.total)}</small></span></div>`).join('')}</div>
+    box.innerHTML = `<div class="cr-podium">${[1, 0, 2].map(i => pod[i] ? `<div class="cr-pod p${i + 1}">${ava(pod[i].g, i ? 56 : 72, pod[i].look)}<b>${h(pod[i].name)}</b><span>${pod[i].score || 0} 分</span><div class="cr-pod-b">${['🥇', '🥈', '🥉'][i]}</div></div>` : '').join('')}</div>
+      <div class="cr-race">${ps.slice(0, 40).map((p, i) => `<div class="cr-lane"><span class="cr-rk">${i + 1}</span><span class="cr-ln">${h(p.name)}</span><div class="cr-track"><div class="cr-runner" data-id="${h(p.id)}" style="left:${animate ? pos(st.prevScore[p.id] ?? min) : pos(p.score || 0)}%;--h:${hue(p.id)}">${ava(p.g, 34, p.look)}</div><div class="cr-flag">🏁</div></div><span class="cr-sc">${p.score || 0}<small>${fmt(p.total)}</small></span></div>`).join('')}</div>
       <p class="muted center">分數＝總資產（每 1 萬元 1 分）＋幸福值＋加減分，和遊戲結局的算法一樣。</p>`;
     const go = () => box.querySelectorAll('.cr-runner').forEach(r => { const p = st.players[r.dataset.id]; r.style.left = pos((p && p.score) || 0) + '%'; });
     if (animate) { requestAnimationFrame(() => requestAnimationFrame(go)); try { BGM.sfx('light'); } catch (e) {} }
@@ -4761,6 +5899,17 @@ const CR = (() => {
       const cnt = {}, good = {}; ch.forEach(a => { cnt[a.ch.pick] = (cnt[a.ch.pick] || 0) + 1; if (a.ch.good) good[a.ch.pick] = 1; });
       out.push(`<div class="cr-card"><h3>🃏 抉擇卡：${h(ch[0].ch.t)}</h3>${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(h(k) + (good[k] ? ' ✓' : ''), v, ch.length, '', good[k] ? 'good' : '')).join('')}<p class="muted">✓ 是較佳選項</p></div>`);
     }
+    const cx = A.filter(a => a.clx);
+    if (cx.length) {
+      const cnt = {}, good = {}; cx.forEach(a => { cnt[a.clx.pick] = (cnt[a.clx.pick] || 0) + 1; if (a.clx.good) good[a.clx.pick] = 1; });
+      out.unshift(`<div class="cr-card cr-hot"><h3>${h(cx[0].clx.t)}</h3><p class="muted">大家怎麼做？</p>${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(h(k) + (good[k] ? ' ✓' : ''), v, cx.length, '', good[k] ? 'good' : '')).join('')}</div>`);
+    }
+    const bgs = A.filter(a => a.big);
+    if (bgs.length) {
+      const byT = {}; bgs.forEach(a => { (byT[a.big.i + ' ' + a.big.t] = byT[a.big.i + ' ' + a.big.t] || []).push(a.big.pick); });
+      Object.entries(byT).forEach(([t, picks]) => { const c = {}; picks.forEach(p => c[p] = (c[p] || 0) + 1);
+        out.push(`<div class="cr-card"><h3>📌 人生大事：${h(t)}</h3>${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(h(k), v, picks.length)).join('')}</div>`); });
+    }
     const al = A.filter(a => a.a);
     if (al.length && typeof KEYS !== 'undefined') {
       const avgA = {}; KEYS.forEach(k => avgA[k] = al.reduce((s, a) => s + (a.a[k] || 0), 0) / al.length);
@@ -4782,9 +5931,9 @@ const CR = (() => {
     const gc = {}; fin.forEach(p => gc[p.grade] = (gc[p.grade] || 0) + 1);
     let qr = 0, qn = 0; Object.values(st.ans).forEach(Y => Object.values(Y || {}).forEach(a => { if (a.q) { qn++; if (a.q.right) qr++; } }));
     el.innerHTML = `<div class="cr-host">${top}<div class="cr-final"><h1>🏆 十年之約・最終排名</h1>
-      <div class="cr-podium big">${[1, 0, 2].map(i => ps[i] ? `<div class="cr-pod p${i + 1}">${ava(ps[i].g, i ? 64 : 88)}<b>${h(ps[i].name)}</b><span>${ps[i].score || 0} 分${ps[i].grade ? `・${ps[i].grade}` : ''}</span>${ps[i].title ? `<small>${h(ps[i].title)}</small>` : ''}<div class="cr-pod-b">${['🥇', '🥈', '🥉'][i]}</div></div>` : '').join('')}</div>
+      <div class="cr-podium big">${[1, 0, 2].map(i => ps[i] ? `<div class="cr-pod p${i + 1}">${ava(ps[i].g, i ? 64 : 88, ps[i].look)}<b>${h(ps[i].name)}</b><span>${ps[i].score || 0} 分${ps[i].grade ? `・${ps[i].grade}` : ''}</span>${ps[i].title ? `<small>${h(ps[i].title)}</small>` : ''}<div class="cr-pod-b">${['🥇', '🥈', '🥉'][i]}</div></div>` : '').join('')}</div>
       <div class="cr-grid">
-        <div class="cr-card"><h3>📋 完整排名</h3><ol class="cr-ol">${ps.map(p => `<li>${ava(p.g, 26)}<b>${h(p.name)}</b><span>${p.score || 0} 分${p.grade ? `・${p.grade}` : `・第 ${p.y || 0} 年`}</span><small>${fmt(p.total)}</small></li>`).join('')}</ol></div>
+        <div class="cr-card"><h3>📋 完整排名</h3><ol class="cr-ol">${ps.map(p => `<li>${ava(p.g, 26, p.look)}<b>${h(p.name)}</b><span>${p.score || 0} 分${p.grade ? `・${p.grade}` : `・第 ${p.y || 0} 年`}</span><small>${fmt(p.total)}</small></li>`).join('')}</ol></div>
         <div class="cr-card"><h3>🎓 全班評等</h3>${['S', 'A', 'B', 'C', 'D'].map(g => bar(g + ' 級', gc[g] || 0, fin.length || 1)).join('')}
           <h3 class="mt">❓ 十年快問快答</h3>${bar('答對率', qr, qn || 1)}
           <p class="muted">${fin.length} / ${ps.length} 位同學已看完結局。</p></div>
@@ -4796,11 +5945,27 @@ const CR = (() => {
     if (window.QRCode) return go();
     loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(go).catch(go);
   }
+  const durSel = () => `<label class="cr-dur">⏱ 每年時間 <select onchange="CR.setDur(this.value)">${[[0, '不限時'], [120, '2 分鐘'], [180, '3 分鐘'], [240, '4 分鐘'], [300, '5 分鐘'], [420, '7 分鐘']].map(([v, t]) => `<option value="${v}" ${st.dur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  function setDur(v) { st.dur = parseInt(v, 10) || 0; try { localStorage.setItem('cr_dur', st.dur); } catch (e) {} toast(st.meta.status === 'play' ? '下一年開始套用新的時間' : '已設定每年時間'); }
+  function hostTimer() {
+    clearInterval(st.hostTick);
+    const el = document.getElementById('crTimer'); if (!el) return;
+    const m = st.meta;
+    const draw = () => {
+      if (!m.dur) { el.innerHTML = ''; return; }
+      const left = Math.max(0, Math.ceil((m.t + m.dur * 1000 - Date.now()) / 1000));
+      el.className = 'cr-timer' + (left === 0 ? ' up' : left <= 30 ? ' warn' : '');
+      el.innerHTML = left ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏰ 時間到！還沒完成的同學會自動幫他完成';
+      if (!left) { clearInterval(st.hostTick); if (st.upSound !== m.year) { st.upSound = m.year; try { BGM.sfx('light'); } catch (e) {} } const b = document.getElementById('crReveal'); if (b) b.classList.add('green'); }
+    };
+    draw(); st.hostTick = setInterval(draw, 500);
+  }
   function snapScores() { Object.entries(st.players || {}).forEach(([id, p]) => st.prevScore[id] = p.score || 0); }
-  function hostStart() { snapScores(); setMeta({status:'play', year:1}); }
-  function hostReveal() { setMeta({status:'reveal', year:st.meta.year}); }
-  function hostNext() { snapScores(); st.tabNow = 'race'; setMeta({status:'play', year:st.meta.year + 1}); }
+  function hostStart() { snapScores(); setMeta({status:'play', year:1, dur:st.dur}); }
+  function hostReveal() { clearInterval(st.hostTick); setMeta({status:'reveal', year:st.meta.year}); }
+  function hostNext() { snapScores(); st.tabNow = 'race'; setMeta({status:'play', year:st.meta.year + 1, dur:st.dur}); }
   function hostEnd() { setMeta({status:'end', year:11}); }
+  function extend() { setMeta({dur:(st.meta.dur || 0) + 60, t:st.meta.t}); }
   function hostMenu() {
     const m = st.meta || {};
     const bg = modal(`<h2>⚙ 房間 ${h(st.code)}</h2><p class="muted">目前：${{lobby:'等待加入', play:`第 ${m.year} 年進行中`, reveal:`第 ${m.year} 年結果`, end:'已結束'}[m.status] || ''}</p>
@@ -4819,6 +5984,7 @@ const CR = (() => {
   ===================================================== */
   function studentBoot(code) {
     st.role = 'student';
+    setInterval(studentTick, 500);
     makeNet(code);
     st.pid = ss.get('cr_pid_' + code) || (!st.local && ls.get('cr_pid_' + code)) || ('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
     ss.set('cr_pid_' + code, st.pid); if (!st.local) ls.set('cr_pid_' + code, st.pid);
@@ -4839,20 +6005,23 @@ const CR = (() => {
       <input class="name-input" id="crName" maxlength="8" placeholder="例如：小明" autocomplete="off">
       <h3>選角色</h3>
       <div class="cr-g"><button class="btn cr-gb sel" data-g="m" onclick="CR.pickG('m')">${ava('m', 56)}<div>男生</div></button><button class="btn cr-gb" data-g="f" onclick="CR.pickG('f')">${ava('f', 56)}<div>女生</div></button></div>
+      <h3 id="crLookH">打扮你的角色</h3><div id="crLook"></div>
       <p class="err" id="crJoinErr"></p>
       <button class="btn green big" style="width:100%" onclick="CR.join()">加入 ▶</button>
       <p class="muted center mt"><a href="${location.pathname}" style="color:inherit">不是上課？回一般模式</a></p></div>`;
-    st.g = 'm';
+    st.g = 'm'; st.look = lookDefault('m');
+    st.lookDraw = typeof mountLookEditor === 'function' ? mountLookEditor(document.getElementById('crLook'), () => st.g, st.look) : null;
     show('s-cr-join');
   }
-  function pickG(g) { st.g = g; document.querySelectorAll('.cr-gb').forEach(b => b.classList.toggle('sel', b.dataset.g === g)); }
+  function pickG(g) { st.g = g; document.querySelectorAll('.cr-gb').forEach(b => b.classList.toggle('sel', b.dataset.g === g)); if (st.look && !st.look.touched) Object.assign(st.look, lookDefault(g)); if (st.lookDraw) st.lookDraw(); }
   function join() {
     const n = (document.getElementById('crName').value || '').trim(), er = document.getElementById('crJoinErr');
     if (!n) { er.textContent = '請輸入名字'; return; }
     if ([...n].length > 8) { er.textContent = '名字最多 8 個字'; return; }
     st.name = n;
-    pushPlayer({name:n, g:st.g, y:0, score:0, total:0, joined:Date.now()});
-    draft = {gender:st.g, name:n, mode:'class', code:st.code, goal:null};
+    const lk = {...(st.look || lookDefault(st.g))}; delete lk.touched;
+    pushPlayer({name:n, g:st.g, look:lk, y:0, score:0, total:0, joined:Date.now()});
+    draft = {gender:st.g, name:n, mode:'class', code:st.code, goal:null, look:lk};
     ls.del(saveKey());
     startQuiz();
   }
@@ -4866,7 +6035,7 @@ const CR = (() => {
   function statPayload(extra = {}) {
     let e = {score:0, grade:null}; try { e = computeEnding(S); } catch (x) {}
     let tot = 0; try { tot = total(S); } catch (x) {}
-    return {name:S.name, g:S.gender || st.g, y:S.year, score:e.score, total:Math.round(tot), happy:S.happy, health:S.health, credit:S.credit, debt:Math.round(S.debt || 0), path:S.path || '', ...extra};
+    return {name:S.name, g:S.gender || st.g, look:S.look, y:S.year, score:e.score, total:Math.round(tot), happy:S.happy, health:S.health, credit:S.credit, debt:Math.round(S.debt || 0), path:S.path || '', ...extra};
   }
   function pushYear(R) {
     if (!isActive() || !S) return;
@@ -4876,6 +6045,9 @@ const CR = (() => {
     try { if (R.a) { a.a = {}; Object.keys(R.a).forEach(k => { if (typeof R.a[k] === 'number') a.a[k] = R.a[k]; }); } } catch (e) {}
     try { if (R.actOut && R.actOut.list) a.acts = R.actOut.list.map(x => x.n); } catch (e) {}
     try { if (R.evOut && R.evOut.ev) a.ev = R.evOut.ev.t; } catch (e) {}
+    try { if (R.log && R.log.big) a.big = {t:R.log.big.ev.t, i:R.log.big.ev.i, pick:R.log.big.pick.replace(/（.*?）/g, '')}; } catch (e) {}
+    try { if (R.log && R.log.clx && R.log.clx.pick) a.clx = {t:R.log.clx.head, pick:R.log.clx.pick, good:R.log.clx.good}; } catch (e) {}
+    st.doneYear = Math.max(st.doneYear, y);
     st.net.set(`answers/${y}/${st.pid}`, a).catch(() => {});
     pushPlayer(statPayload());
     try { ls.set(saveKey(), JSON.stringify(snap())); } catch (e) {}
@@ -4885,7 +6057,53 @@ const CR = (() => {
     if (ok()) { st.waiting = null; return fn(); }
     st.pending = {ok, fn}; st.waiting = why; renderWait(); show('s-cr-wait');
   }
+  function timerPill() {
+    let el = document.getElementById('crPill');
+    if (!el) { el = document.createElement('div'); el.id = 'crPill'; el.className = 'cr-pill hidden'; document.body.appendChild(el); }
+    return el;
+  }
+  function studentTick() {
+    const m = st.meta || {}, el = timerPill();
+    const active = st.role === 'student' && m.status === 'play' && m.dur && S && S.year <= m.year && st.doneYear < m.year && st.recv.year === m.year;
+    if (!active) { el.classList.add('hidden'); return; }
+    const left = Math.max(0, Math.ceil((st.recv.at + m.dur * 1000 - Date.now()) / 1000));
+    el.classList.remove('hidden'); el.classList.toggle('warn', left <= 30);
+    el.textContent = left ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏰ 時間到！';
+    if (!left && !st.auto) autoFinish();
+  }
+  /* 時間到：用目前的設定自動完成這一年（選項選比較保守的那個） */
+  function autoFinish() {
+    toast('⏰ 時間到！幫你用目前的設定完成這一年');
+    const Y = st.meta.year, t0 = Date.now();
+    st.auto = setInterval(() => {
+      const vis = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
+      const click = el => { if (el && !el.disabled) { el.click(); return true; } return false; };
+      if (st.doneYear >= Y || (vis('s-result') && S.year >= Y) || Date.now() - t0 > 120000) { clearInterval(st.auto); st.auto = null; return; }
+      if (vis('s-result')) return click(document.querySelector('#s-result button[onclick^="goNext"]'));
+      if (vis('s-cr-wait')) return;
+      document.querySelectorAll('.badge-pop').forEach(b => b.click());
+      const tb = [...document.querySelectorAll('.tour-dim button, .tour-box button, .tour button')].pop(); if (tb) return tb.click();
+      const mb = [...document.querySelectorAll('.modal-bg')].pop();
+      if (mb) {
+        const bs = [...mb.querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent);
+        const q = mb.querySelectorAll('#qOpts .btn:not([disabled])'); if (q.length) return click(q[Math.floor(Math.random() * q.length)]);
+        const opts = bs.filter(b => b.classList.contains('opt'));
+        if (opts.length) return click(opts.find(b => b.dataset.k === 'hold') || opts[Math.min(1, opts.length - 1)]);
+        return click(bs[bs.length - 1]);
+      }
+      if (vis('s-news')) return click(document.querySelector('#s-news button[onclick^="askQuiz"]'));
+      if (vis('s-alloc')) {
+        if ((S.curActs || []).length < 2) { const off = [...document.querySelectorAll('#actBox .act:not(.on)')]; return click(off[0]); }
+        if (KEYS.reduce((a, k) => a + (S.cur[k] || 0), 0) !== 100) setAlloc(PRESET[S.risk] || {fun:15, sav:20, dep:15, bond:15, stk:20, ins:15}, 0);
+        return click(document.getElementById('btnSettle'));
+      }
+      if (vis('s-grad')) { const nb = document.querySelector('#s-grad button[onclick="nextYear()"]'); return click(nb || document.querySelector('#s-grad .goal')); }
+      if (vis('s-town')) { try { show(lastScreen || 's-news'); } catch (e) {} }
+    }, 400);
+  }
   function onMeta() {
+    const m = st.meta || {};
+    if (m.status === 'play' && st.recv.year !== m.year) st.recv = {year:m.year, at:Date.now()};
     if (st.pending && st.pending.ok()) { const p = st.pending; st.pending = null; st.waiting = null; try { BGM.sfx('light'); } catch (e) {} p.fn(); return; }
     if (st.waiting) renderWait();
   }
@@ -4895,10 +6113,10 @@ const CR = (() => {
       : st.waiting === 'end' ? '十年走完了！等老師公布最終排名…'
       : m.status === 'reveal' ? `👀 看大螢幕！老師正在公布第 ${m.year} 年結果` : `第 ${S ? S.year : ''} 年完成！等其他同學和老師…`;
     el.innerHTML = `<div class="box cr-wait"><div class="cr-brand">十年錢途・房間 ${h(st.code)}</div>
-      <div class="cr-wait-ava">${ava(S ? S.gender : st.g, 96)}</div>
+      <div class="cr-wait-ava">${ava(S ? S.gender : st.g, 96, S ? S.look : st.look)}</div>
       <h2>${msg}</h2><div class="cr-dots"><i></i><i></i><i></i></div>
       ${S && S.year > 0 && me >= 0 ? `<div class="cr-me"><div><b>${me + 1}</b>/ ${ps.length}<small>目前名次</small></div><div><b>${ps[me].score || 0}</b><small>分數</small></div><div><b>${fmt(ps[me].total)}</b><small>總資產</small></div></div>` : ''}
-      ${S && S.year > 0 && m.status === 'reveal' ? `<ol class="cr-ol small">${ps.slice(0, 5).map(p => `<li class="${p.id === st.pid ? 'me' : ''}">${ava(p.g, 22)}<b>${h(p.name)}</b><span>${p.score || 0} 分</span></li>`).join('')}</ol>` : `<p class="muted">已加入 ${ps.length} 人</p>`}
+      ${S && S.year > 0 && m.status === 'reveal' ? `<ol class="cr-ol small">${ps.slice(0, 5).map(p => `<li class="${p.id === st.pid ? 'me' : ''}">${ava(p.g, 22, p.look)}<b>${h(p.name)}</b><span>${p.score || 0} 分</span></li>`).join('')}</ol>` : `<p class="muted">已加入 ${ps.length} 人</p>`}
       <p class="muted">老師按下一步，畫面會自動繼續，不用重新整理。</p></div>`;
   }
 
@@ -4940,10 +6158,13 @@ const CR = (() => {
       pickQuiz = function () {
         if (!isActive()) return _pq.apply(this, arguments);
         const used = new Set((S.quizLog || []).map(x => x.q)), y = S.year, w = S.world;
-        if (w.quiz && w.quiz[y - 1] != null && QBANK[w.quiz[y - 1]] && !used.has(QBANK[w.quiz[y - 1]].q)) return {q:QBANK[w.quiz[y - 1]], order:(w.qOrder && w.qOrder[y - 1]) || [0, 1, 2]};
-        const r = rngOf(parseInt(st.code, 10) * 131 + y), pool = QBANK.filter(q => !used.has(q.q));
-        const q = pool[Math.floor(r() * pool.length)], order = [0, 1, 2];
-        for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        const R0 = rngOf(parseInt(st.code, 10) * 977 + 3), idx = QBANK.map((_, i) => i);
+        for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(R0() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+        const r = rngOf(parseInt(st.code, 10) * 131 + y);
+        let q = QBANK[idx[(y - 1) % idx.length]];
+        if (used.has(q.q)) { const pool = QBANK.filter(x => !used.has(x.q)); q = pool[Math.floor(r() * pool.length)]; }
+        const order = q.a.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
         return {q, order};
       };
     }
@@ -4974,7 +6195,7 @@ const CR = (() => {
       studentBoot(room);
     } else if (QS.has('host')) hostSetup();
   }
-  return {boot, hostSetup, createRoom, hostStart, hostReveal, hostNext, hostEnd, hostMenu, tab, join, rejoin, pickG, leave, get state() { return st; }};
+  return {boot, setDur, extend, hostSetup, createRoom, hostStart, hostReveal, hostNext, hostEnd, hostMenu, tab, join, rejoin, pickG, leave, get state() { return st; }};
 })();
 CR.boot();
 </script>
