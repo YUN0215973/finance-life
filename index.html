@@ -664,6 +664,37 @@ canvas.v3d{display:block;width:100%!important;height:100%!important;touch-action
 .town-bg{position:relative;margin-bottom:8px}.town-bg img:first-child{display:block;width:100%;border-radius:14px}
 .tip-card{display:block;width:100%;max-width:220px;border-radius:12px;margin:0 auto 6px}
 </style>
+<style>
+/* v2.7 一回合＝兩年 */
+.rd-note{background:#EEF6FF;border:2px solid #BFDcff;border-radius:14px;padding:8px 12px;font-size:14px;margin:8px 0}
+.rd-new{display:inline-block;background:#FF7A59;color:#fff;font-size:11px;border-radius:99px;padding:0 7px;margin-left:4px;vertical-align:middle}
+.rd-act .act-grid{max-height:56vh;overflow:auto}
+.rd-sum{border:2px dashed #E8D3BE}
+.rd-h{font-weight:900;font-size:17px;margin-bottom:8px}
+.rd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.rd-g>div{background:#FFF8F0;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.rd-g small{color:var(--dgray);font-size:12px}
+.rd-g .pos{color:#2E9E62;font-weight:800}.rd-g .neg{color:#D9534F;font-weight:800}
+@media (max-width:420px){.rd-g{grid-template-columns:1fr}}
+/* v2.7 大螢幕左右兩欄（電腦、橫放平板） */
+@media (min-width:1100px){
+  #app{max-width:1320px;padding-left:28px;padding-right:28px}
+  #s-news:not(.hidden){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px;align-items:start}
+  #s-news>*{grid-column:2}
+  #s-news>.scene-wrap{grid-column:1;grid-row:1;position:sticky;top:12px;z-index:1}
+  #s-news>.scene-hint{grid-column:1;grid-row:2}
+  #s-news>.box.dark{grid-column:1;grid-row:3}
+  #s-news>.box.paper{grid-row:1 / span 3;margin-top:16px}
+  #s-alloc>.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  #s-alloc>.box>*{grid-column:1 / -1}
+  #s-alloc>.box>.agroup:not(.acts){grid-column:auto}
+  #s-alloc .act-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  #s-result:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;column-gap:24px;align-items:start}
+  #s-result>*{grid-column:1}
+  #s-result>.box.rs{grid-column:2;grid-row:1 / span 2}
+  #s-result>.box.rs~*{grid-column:1}
+}
+</style>
 </head>
 <body>
 <div class="coins" id="coins"></div>
@@ -1613,8 +1644,8 @@ const BADGES = [
   {id:'antiscam', i:'🕵', n:'防詐達人',   d:'識破詐騙，沒有上當', w:16},
   {id:'contra',   i:'🔄', n:'逆向大師',   d:'藍燈、黃藍燈年的股票比例高於紅燈、黃紅燈年', w:4},
   {id:'million',  i:'💰', n:'第一桶金',   d:'總資產突破 100 萬', w:6},
-  {id:'scholar',  i:'📚', n:'理財學霸',   d:'快問快答答對 8 題以上', w:0},
-  {id:'perfect',  i:'💯', n:'滿分神人',   d:'快問快答 10 題全對', w:0},
+  {id:'scholar',  i:'📚', n:'理財學霸',   d:'快問快答答對 4 題以上', w:0},
+  {id:'perfect',  i:'💯', n:'滿分神人',   d:'快問快答 5 題全對', w:0},
   {id:'goal',     i:'⭐', n:'夢想成真',   d:'資產達到自己選的人生目標條件', w:15},
   {id:'nodebt',   i:'🧾', n:'零負債人生', d:'10 年都沒有欠過卡債', w:15},
   {id:'insured',  i:'🏥', n:'保險救了我', d:'住院時剛好有保險保障', w:2},
@@ -1908,7 +1939,7 @@ function renderActs() {
   const box = $('#actBox'); if (!box) return;
   const y = S.year, list = actsFor(y);
   S.curActs = S.curActs.filter(id => list.some(a => a.id === id));
-  box.innerHTML = `<div class="agh">📅 今年要完成的 2 件事<small>時間有限，只能選兩件。選了這兩件，就放棄了其他事情的好處，這就是${tm('機會成本')}。${y === 3 ? '大三了，可以去實習或出國交換。' : y === 4 ? '大四要想清楚畢業後的路：研究所、國考、還是投履歷？' : y === 5 && S.path === 'grad' ? '研究生的生活：論文和助教。' : ''}</small></div>
+  box.innerHTML = `<div class="agh">📅 這兩年要完成的 2 件事<small>時間有限，只能選兩件。選了這兩件，就放棄了其他事情的好處，這就是${tm('機會成本')}。${y === 3 ? '大三了，可以去實習或出國交換。' : y === 4 ? '大四要想清楚畢業後的路：研究所、國考、還是投履歷？' : y === 5 && S.path === 'grad' ? '研究生的生活：論文和助教。' : ''}</small></div>
     <div class="act-grid">${list.map(a => `<button class="act ${a.goal ? 'goal-act' : ''} ${S.curActs.includes(a.id) ? 'on' : ''}" onclick="toggleAct('${a.id}')"><span class="ci">${a.i}</span><b>${a.n}</b>${a.goal ? `<small class="gtag">🎯 人生目標：${goalOf(S).n}</small>` : ''}<small>${actFxText(a, y)}</small></button>`).join('')}</div>`;
 }
 function toggleAct(id) {
@@ -3503,7 +3534,7 @@ function renderNews(prev) {
   <div class="scene-wrap" id="sceneWrap"><div class="scene" id="scene" role="img" aria-label="角色所在的房間，可以點小人和房間裡的東西"></div></div>
   <p class="scene-hint">👆 點點看小人，還有房間裡會閃的星星</p>
   <div class="box paper">
-    <div class="mast"><span>第 ${y} 年 財經快報</span><span>${esc(S.name)} ${ageOf(y)} 歲</span></div>
+    <div class="mast"><span>第 ${y}～${y + 1} 年 財經快報</span><span>${esc(S.name)} ${ageOf(y)} 歲</span></div>
     <p class="year-story">${esc(S.name)}今年 ${ageOf(y)} 歲了。${yearStory(y)}</p>
     <p class="muted">💼 ${phase}。</p>
     ${prev !== null ? `<div class="lchange">景氣${dir}：${lightSw(prev)}${LIGHTS[prev].n} → ${lightSw(S.light)}<b>${L.n}</b></div>` : ''}
@@ -3543,7 +3574,7 @@ function askQuiz() {
   if (!S.curQ || S.curQ.y !== y) { const p = pickQuiz(); S.curQ = {y, qi:QBANK.indexOf(p.q), order:p.order}; }
   const q = QBANK[S.curQ.qi], order = S.curQ.order;
   const hint = S.bookHint ? order.find(k => k !== 0) : null;
-  const bg = modal(`<div class="quizbox"><div class="ct">❓ 快問快答 第 ${y} / 10 題${catTag(q.w)}</div>
+  const bg = modal(`<div class="quizbox"><div class="ct">❓ 快問快答 第 ${Math.ceil(y / 2)} / 5 題${catTag(q.w)}</div>
     <p class="quiz-q mt">${q.q}</p>
     ${hint !== null ? '<p class="muted">📚 你讀過理財書，先幫你刪掉一個錯的選項！</p>' : ''}
     <div id="qOpts">${order.map((k, i) => `<button class="btn opt ${['blue', '', 'pink', 'green'][i]}" data-k="${k}" ${k === hint ? 'disabled style="text-decoration:line-through"' : ''}>${'ABCD'[i]}. ${q.a[k]}</button>`).join('')}</div>
@@ -3587,7 +3618,7 @@ function goAlloc() {
   S.curActs = S.curActs || []; S.mix = S.mix && S.mix.length ? S.mix : ['etf'];
   $('#s-alloc').innerHTML = `
   <div class="box">
-    <h2>第 ${y} 年：年度分配</h2>
+    <h2>第 ${y}～${y + 1} 年：分配</h2><p class="rd-note">🔁 一回合＝兩年：這份分配比例會用兩年（第 ${y}、${y + 1} 年），待辦也會做兩年。</p>
     <p>${lightSw(S.light)}本年燈號：<b>${LIGHTS[S.light].n}</b>・活存 ${(LIGHTS[S.light].sav * 100).toFixed(1)}%・定存 ${(LIGHTS[S.light].dep * 100).toFixed(2)}%・${LIGHTS[S.light].cb}</p>
     <table class="mt">
       <tr><td>年收入（${txt}）</td><td class="num">${money(inc)}</td></tr>
@@ -4012,8 +4043,8 @@ function settle(log) {
   if (S.credit >= 750) unlock('credit');
   if (total() >= 1000000) unlock('million');
   const right = S.quizLog.filter(q => q.right).length;
-  if (right >= 8) unlock('scholar');
-  if (right >= 10) unlock('perfect');
+  if (right >= 4) unlock('scholar');
+  if (right >= 5) unlock('perfect');
   const yrs = S.allocs.map((al, i) => ({al, l:S.lightHist[i + 1]}));
   const hot = yrs.filter(x => x.l <= 1), cold = yrs.filter(x => x.l >= 3);
   if (hot.length && cold.length && avg(cold, x => x.al.stk) > avg(hot, x => x.al.stk)) unlock('contra');
@@ -4095,9 +4126,9 @@ function renderResult(R) {
     <div class="rs-alloc">${parts.map(x => `<span style="width:${Math.max(x[1], 0) / psum * 100}%;background:${x[2]}"></span>`).join('')}</div>
     <div class="rs-leg">${parts.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${money(x[1])}</b></span>`).join('')}</div>
     <div class="row mt rs-next">
-      ${R.y < 10 ? `<button class="btn green big" onclick="goNext()">下一年 ▶</button>` : `<button class="btn green big" onclick="goEnd()">看結局 ★</button>`}
+      ${R.y < 10 ? `<button class="btn green big" onclick="goNext()">下一回合 ▶</button>` : `<button class="btn green big" onclick="goEnd()">看結局 ★</button>`}
     </div>
-    ${R.y < 10 ? '<p class="muted center">按「下一年」會自動存檔。</p>' : ''}
+    ${R.y < 10 ? '<p class="muted center">按「下一回合」會自動存檔。</p>' : ''}
     <details class="rs-more"><summary>📋 想看每一筆怎麼算？點這裡看完整明細</summary>
     <table>
       <tr><td>可支配所得（收入 ${money(R.inc)} − 生活費 ${money(R.liv)}）</td><td class="num">${money(R.disp)}</td></tr>
@@ -4183,7 +4214,7 @@ let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setT
 /* =====================================================
    結局評分（第六節）
 ===================================================== */
-const GRADE_CUT = {S:345, A:310, B:270, C:225};   // v1.1：加入年度待辦、持股組合、感情線後重新模擬調整
+const GRADE_CUT = {S:335, A:300, B:260, C:215};   // v2.7：快問快答從 10 題變 5 題，門檻下修 10 分   // v1.1：加入年度待辦、持股組合、感情線後重新模擬調整
 function computeEnding(st = S) {
   const tot = total(st), b = [];
   if (st.cash + (st.td || 0) >= st.living / 2) b.push(['活存＋定存 ≥ 6 個月必要生活費（有緊急預備金）', 20]);
@@ -4541,7 +4572,8 @@ function renderHelp() {
     <ol style="margin:8px 0 8px 22px">
       <li><b>景氣新聞</b>：今年是什麼${tm('景氣對策信號', '景氣燈號')}？央行升息還是降息？</li>
       <li><b>年度分配</b>：用六個滑桿把${tm('可支配所得')}分給享樂消費、活存、定存、債券、股票／ETF、保險，剩餘要剛好 0%；股票預算可以自己挑要買哪幾檔。</li>
-      <li><b>年度待辦</b>：選 2 件今年要完成的事。</li>
+      <li><b>年度待辦</b>：選 2 件要完成的事。</li>
+      <li><b>一回合＝兩年</b>：每回合做一次分配和待辦，會連續用兩年；第二年的抉擇卡、大事件照樣會出現，有新的待辦選項（例如大四的國考、研究所）會再讓你選。</li>
       <li><b>年度結算</b>：投資有賺有賠，還會翻一張事件卡；第 2、4、6、8、10 年會先出現「抉擇卡」。</li>
     </ol>
     <p>前 4 年讀大學（家裡生活費＋打工），第 5 年起上班。28 歲時依「總資產 ÷ 10,000＋幸福值＋加減分」評出 S～D 等級。</p>
@@ -4554,9 +4586,9 @@ function renderHelp() {
       <li>保險要達可支配所得的 5% 才算「有保障」。</li>
       <li>買債券、ETF 要付手續費 0.1425%；賣 ETF 再加證交稅 0.1%。</li>
       <li>突然要花錢時，依序用：活存 → 定存（提前解約）→ 賣債券 → 賣股票 → 刷卡變負債。</li>
-      <li>每年按「下一年」會自動存檔；狀態列的「☰ 選單」可以手動存檔、匯出存檔碼。</li>
+      <li>每回合按「下一回合」會自動存檔；狀態列的「☰ 選單」可以手動存檔、匯出存檔碼。</li>
       <li>有虛線底線和問號的名詞，例如 ${tm('複利')}，點一下就有解釋。</li>
-      <li>每年分配前有一題「快問快答」，答對年底現金 +2,000、幸福值 +2。</li>
+      <li>每回合分配前有一題「快問快答」（共 5 題），答對年底現金 +2,000、幸福值 +2。</li>
       <li>開始時從 8 個人生目標選一個，28 歲達成就 +20 分。第 3、5、7、9 年會出現和目標有關的「目標卡」，選擇會影響目標進度。</li>
       <li>第 3、7 年有「技術分析小關卡」，看 K 線、KD、成交量、法人買賣超決定買進或觀望；第 4、8 年有「選股挑戰」，看虛構公司的財報選一家投資。</li>
       <li>每個燈號的股票報酬範圍不同：紅燈 −30%～+5%、黃紅燈 −15%～+8%、綠燈 −5%～+15%、黃藍燈 −5%～+25%、藍燈 −5%～+35%。</li>
@@ -4571,7 +4603,7 @@ function renderHelp() {
       <li>📰 年中可能出現「持股快訊」：持有的公司有新聞，你要決定加碼、續抱還是賣出。</li>
       <li>📅 每年選 2 件「今年要完成的事」，選項會隨人生階段改變：大學有讀書、社團、打工、外語檢定；大三大四多了實習、出國交換、準備研究所、國考補習、投履歷；上班後有加班、斜槓副業、進修、準備公職考試、離職創業。會影響金錢、幸福、健康、信用和感情，學會${tm('機會成本')}。</li>
       <li>🎓 畢業出路：大四的準備決定你能選到企業上班、考公職（調薪慢但不會被裁員）或讀研究所（讀 2 年，碩士起薪較高）。</li>
-      <li>💞 感情線：大二會遇到一個人，可以交往，也可以選擇專心自己。交往後每年有感情卡，太久沒約會會分手；第 7 年起感情穩定可以求婚，婚禮預算也是理財決定。</li>
+      <li>💞 感情線：大二會遇到一個人，可以交往，也可以選擇專心自己。交往後每年有感情卡（約會誰付錢、分期、遠距離、保證人、虛擬貨幣、對方失業…），可能出現追求者；感情亮紅燈時可以挽回或和平分手，分手要把共同的錢分清楚，之後前任也可能回來；第 7 年起感情穩定可以求婚，婚後要決定家用怎麼分、租房還是買房。單身也有自己的故事，但要小心交友軟體上的殺豬盤。</li>
       <li>🏠 房間會跟著你的狀態變：有存款會出現存錢筒、畫、金幣山；健康差會戴口罩；有卡債地上會有帳單；交往後另一半會出現在房間裡。</li>
       <li>🎬 28 歲結局：十年回顧動畫、依照你的人生給不同的結局和稱號、報紙頭條，還能下載結局卡分享。</li>
       <li>🎓 課堂模式（v1.7）：老師在標題畫面按「課堂模式」開房間，大螢幕顯示 QR code；同學用手機加入，老師按「下一年」全班一起前進，每年公布賽跑排行榜和全班選擇統計。</li>
@@ -5769,7 +5801,7 @@ const CR = (() => {
     const el = screen('s-cr-host');
     el.innerHTML = `<div class="box cr-setup">
       <h2>🎓 課堂模式（老師大螢幕）</h2>
-      <p>像 Kahoot 一樣：大螢幕顯示房間代碼和 QR code，學生用手機加入；老師按「下一年」，全班一起前進，每年公布排行榜和全班選擇統計。</p>
+      <p>像 Kahoot 一樣：大螢幕顯示房間代碼和 QR code，學生用手機加入；老師按「下一回合」，全班一起前進（一回合＝兩年，共 5 回合），每回合公布排行榜和全班選擇統計。</p>
       <h3>1. 連線方式</h3>
       <div class="cr-two">
         <label class="cr-opt"><input type="radio" name="crnet" value="fb" ${FIREBASE_CONFIG || saved ? 'checked' : ''}> <b>Firebase（上課用）</b><small>學生用自己的手機連線。第一次要貼上 Firebase 設定（只要設定一次）。</small></label>
@@ -5836,24 +5868,24 @@ const CR = (() => {
         </div></div>`;
       drawQR();
     } else if (m.status === 'play') {
-      const y = m.year, {L} = lightInfo(y), done = ps.filter(p => (p.y || 0) >= y);
-      const age = 18 + y;
+      const y = m.year, {L} = lightInfo(y - 1), done = ps.filter(p => (p.y || 0) >= y);
+      const age = 18 + y - 1;
       el.innerHTML = `<div class="cr-host">${top}
-        <div class="cr-year"><div class="cr-yl">第 <b>${y}</b> / 10 年・${age} 歲</div>
+        <div class="cr-year"><div class="cr-yl">第 <b>${y / 2}</b> / 5 回合（第 ${y - 1}～${y} 年）・${age} 歲</div>
           <div class="cr-light">${lamp(L)}<span>${h(L.n)}・${h(L.s || '')}</span></div>
           <h1 class="cr-head">${h(L.head)}</h1><p class="cr-say">${h(L.say || '')}</p>
           <div id="crTimer"></div>
           <div class="cr-prog"><i style="width:${n ? done.length / n * 100 : 0}%"></i><span>完成 ${done.length} / ${n}</span></div>
           <div class="cr-chips">${ps.map(p => `<span class="cr-chip ${(p.y || 0) >= y ? 'ok' : ''}" style="--h:${hue(p.id)}">${ava(p.g, 30, p.look)}${h(p.name)}${(p.y || 0) >= y ? ' ✓' : ''}</span>`).join('')}</div>
-          <div class="row mt" style="justify-content:center"><button id="crReveal" class="btn big ${done.length >= n ? 'green' : ''}" onclick="CR.hostReveal()">📊 公布第 ${y} 年結果</button>${m.dur ? '<button class="btn small" onclick="CR.extend()">＋1 分鐘</button>' : ''}${durSel()}</div>
-          <p class="muted">${done.length >= n ? '全班都完成了！' : m.dur ? '時間到時，還沒完成的同學手機會自動用目前的設定完成這一年。' : '還沒完成的同學可以繼續玩，結果公布後也能補完。'}</p></div></div>`;
+          <div class="row mt" style="justify-content:center"><button id="crReveal" class="btn big ${done.length >= n ? 'green' : ''}" onclick="CR.hostReveal()">📊 公布第 ${y - 1}～${y} 年結果</button>${m.dur ? '<button class="btn small" onclick="CR.extend()">＋1 分鐘</button>' : ''}${durSel()}</div>
+          <p class="muted">${done.length >= n ? '全班都完成了！' : m.dur ? '時間到時，還沒完成的同學手機會自動用目前的設定完成這一回合。' : '還沒完成的同學可以繼續玩，結果公布後也能補完。'}</p></div></div>`;
       hostTimer();
     } else if (m.status === 'reveal') {
       const y = m.year;
       el.innerHTML = `<div class="cr-host">${top}
-        <div class="cr-rev-h"><h1>第 ${y} 年結算</h1><div class="cr-light">${lamp(lightInfo(y).L)}<span>${h(lightInfo(y).L.n)}</span></div>
+        <div class="cr-rev-h"><h1>第 ${y - 1}～${y} 年結算</h1><div class="cr-light">${lamp(lightInfo(y).L)}<span>${h(lightInfo(y).L.n)}</span></div>
           <div class="cr-tabs"><button class="btn small" data-t="race" onclick="CR.tab('race')">🏃 賽跑</button><button class="btn small" data-t="stats" onclick="CR.tab('stats')">📊 全班統計</button></div>
-          ${y < 10 ? `<button class="btn green big" id="crNext" onclick="CR.hostNext()">第 ${y + 1} 年 ▶</button>` : '<button class="btn pink big" id="crNext" onclick="CR.hostEnd()">🏆 公布最終排名</button>'}</div>
+          ${y < 10 ? `<button class="btn green big" id="crNext" onclick="CR.hostNext()">第 ${y + 1}～${y + 2} 年 ▶</button>` : '<button class="btn pink big" id="crNext" onclick="CR.hostEnd()">🏆 公布最終排名</button>'}</div>
         <div id="crRace" class="cr-pane"></div><div id="crStats" class="cr-pane hidden"></div></div>`;
       renderRace(y, true); renderStats(y); tab(st.tabNow || 'race');
     } else if (m.status === 'end') {
@@ -5924,7 +5956,7 @@ const CR = (() => {
     if (evs.length) out.push(`<div class="cr-card"><h3>🎲 大家遇到的事件</h3>${evs.map(([k, v]) => bar(h(k), v, n)).join('')}</div>`);
     const ps = ranked().filter(p => (p.y || 0) >= y), av = f => ps.length ? Math.round(ps.reduce((s, p) => s + (f(p) || 0), 0) / ps.length) : 0;
     out.push(`<div class="cr-card"><h3>📈 全班平均</h3><div class="cr-kpis"><div><b>${fmt(av(p => p.total))}</b>總資產</div><div><b>${av(p => p.happy)}</b>幸福</div><div><b>${av(p => p.health)}</b>健康</div><div><b>${av(p => p.credit)}</b>信用</div><div><b>${ps.filter(p => (p.debt || 0) > 0.5).length}</b>人有卡債</div></div></div>`);
-    box.innerHTML = `<p class="muted center">已有 ${n} 位同學完成第 ${y} 年</p><div class="cr-grid">${out.join('')}</div>`;
+    box.innerHTML = `<p class="muted center">已有 ${n} 位同學完成第 ${y - 1}～${y} 年</p><div class="cr-grid">${out.join('')}</div>`;
   }
   function renderFinal(el, top) {
     const ps = ranked(), fin = ps.filter(p => p.grade);
@@ -5945,8 +5977,8 @@ const CR = (() => {
     if (window.QRCode) return go();
     loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(go).catch(go);
   }
-  const durSel = () => `<label class="cr-dur">⏱ 每年時間 <select onchange="CR.setDur(this.value)">${[[0, '不限時'], [120, '2 分鐘'], [180, '3 分鐘'], [240, '4 分鐘'], [300, '5 分鐘'], [420, '7 分鐘']].map(([v, t]) => `<option value="${v}" ${st.dur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
-  function setDur(v) { st.dur = parseInt(v, 10) || 0; try { localStorage.setItem('cr_dur', st.dur); } catch (e) {} toast(st.meta.status === 'play' ? '下一年開始套用新的時間' : '已設定每年時間'); }
+  const durSel = () => `<label class="cr-dur">⏱ 每回合時間 <select onchange="CR.setDur(this.value)">${[[0, '不限時'], [120, '2 分鐘'], [180, '3 分鐘'], [240, '4 分鐘'], [300, '5 分鐘'], [420, '7 分鐘']].map(([v, t]) => `<option value="${v}" ${st.dur === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  function setDur(v) { st.dur = parseInt(v, 10) || 0; try { localStorage.setItem('cr_dur', st.dur); } catch (e) {} toast(st.meta.status === 'play' ? '下一回合開始套用新的時間' : '已設定每回合時間'); }
   function hostTimer() {
     clearInterval(st.hostTick);
     const el = document.getElementById('crTimer'); if (!el) return;
@@ -5961,19 +5993,19 @@ const CR = (() => {
     draw(); st.hostTick = setInterval(draw, 500);
   }
   function snapScores() { Object.entries(st.players || {}).forEach(([id, p]) => st.prevScore[id] = p.score || 0); }
-  function hostStart() { snapScores(); setMeta({status:'play', year:1, dur:st.dur}); }
+  function hostStart() { snapScores(); setMeta({status:'play', year:2, dur:st.dur}); }
   function hostReveal() { clearInterval(st.hostTick); setMeta({status:'reveal', year:st.meta.year}); }
-  function hostNext() { snapScores(); st.tabNow = 'race'; setMeta({status:'play', year:st.meta.year + 1, dur:st.dur}); }
+  function hostNext() { snapScores(); st.tabNow = 'race'; setMeta({status:'play', year:st.meta.year + 2, dur:st.dur}); }
   function hostEnd() { setMeta({status:'end', year:11}); }
   function extend() { setMeta({dur:(st.meta.dur || 0) + 60, t:st.meta.t}); }
   function hostMenu() {
     const m = st.meta || {};
-    const bg = modal(`<h2>⚙ 房間 ${h(st.code)}</h2><p class="muted">目前：${{lobby:'等待加入', play:`第 ${m.year} 年進行中`, reveal:`第 ${m.year} 年結果`, end:'已結束'}[m.status] || ''}</p>
-      <div class="menu-col"><button class="btn" data-a="qr">📱 再顯示 QR code</button>${m.status === 'play' && m.year > 1 ? '<button class="btn" data-a="back">↩ 回到上一年結果</button>' : ''}<button class="btn red" data-a="reset">🗑 清空房間、重新開始</button><button class="btn gray" data-a="leave">離開課堂模式</button></div>`, [{t:'關閉', cls:'gray'}]);
+    const bg = modal(`<h2>⚙ 房間 ${h(st.code)}</h2><p class="muted">目前：${{lobby:'等待加入', play:`第 ${m.year - 1}～${m.year} 年進行中`, reveal:`第 ${m.year - 1}～${m.year} 年結果`, end:'已結束'}[m.status] || ''}</p>
+      <div class="menu-col"><button class="btn" data-a="qr">📱 再顯示 QR code</button>${m.status === 'play' && m.year > 2 ? '<button class="btn" data-a="back">↩ 回到上一年結果</button>' : ''}<button class="btn red" data-a="reset">🗑 清空房間、重新開始</button><button class="btn gray" data-a="leave">離開課堂模式</button></div>`, [{t:'關閉', cls:'gray'}]);
     bg.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a; bg.remove();
       if (a === 'qr') modal(`<h2>加入房間 ${h(st.code)}</h2><div id="crQR" class="cr-qr"></div><p class="cr-url">${h(joinURL())}</p>`, [{t:'關閉'}]) && drawQR();
-      if (a === 'back') setMeta({status:'reveal', year:m.year - 1});
+      if (a === 'back') setMeta({status:'reveal', year:m.year - 2});
       if (a === 'reset') confirmBox('確定清空？所有同學的進度會消失，需要重新加入。', async () => { await st.net.reset(); st.prevScore = {}; st.ans = {}; await st.net.set('meta', {status:'lobby', year:0, t:Date.now()}); }, '清空');
       if (a === 'leave') leave();
     });
@@ -6040,7 +6072,7 @@ const CR = (() => {
   function pushYear(R) {
     if (!isActive() || !S) return;
     const y = R.y || S.year, a = {name:S.name};
-    try { if (R.quizOut) { const q = QBANK[S.curQ && S.curQ.y === y ? S.curQ.qi : -1]; a.q = {right:!!R.quizOut.right, text:q ? q.q : '', ans:q ? q.a[0] : ''}; } } catch (e) {}
+    try { if (R.quizOut) { const q = QBANK[S.curQ && S.curQ.y >= y - 1 ? S.curQ.qi : -1]; a.q = {right:!!R.quizOut.right, text:q ? q.q : '', ans:q ? q.a[0] : ''}; } } catch (e) {}
     try { const c = R.log && R.log.choice; if (c) a.ch = {t:c.card.title, pick:String(c.pick).replace(/<[^>]+>/g, ''), good:!!c.good}; } catch (e) {}
     try { if (R.a) { a.a = {}; Object.keys(R.a).forEach(k => { if (typeof R.a[k] === 'number') a.a[k] = R.a[k]; }); } } catch (e) {}
     try { if (R.actOut && R.actOut.list) a.acts = R.actOut.list.map(x => x.n); } catch (e) {}
@@ -6073,7 +6105,7 @@ const CR = (() => {
   }
   /* 時間到：用目前的設定自動完成這一年（選項選比較保守的那個） */
   function autoFinish() {
-    toast('⏰ 時間到！幫你用目前的設定完成這一年');
+    toast('⏰ 時間到！幫你用目前的設定完成這一回合');
     const Y = st.meta.year, t0 = Date.now();
     st.auto = setInterval(() => {
       const vis = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); };
@@ -6111,7 +6143,7 @@ const CR = (() => {
     const el = screen('s-cr-wait'), m = st.meta || {}, ps = ranked(), me = ps.findIndex(p => p.id === st.pid);
     const msg = st.waiting === 'start' ? '準備好了！等老師按「開始」…'
       : st.waiting === 'end' ? '十年走完了！等老師公布最終排名…'
-      : m.status === 'reveal' ? `👀 看大螢幕！老師正在公布第 ${m.year} 年結果` : `第 ${S ? S.year : ''} 年完成！等其他同學和老師…`;
+      : m.status === 'reveal' ? `👀 看大螢幕！老師正在公布第 ${m.year - 1}～${m.year} 年結果` : `第 ${S ? S.year - 1 : ''}～${S ? S.year : ''} 年完成！等其他同學和老師…`;
     el.innerHTML = `<div class="box cr-wait"><div class="cr-brand">十年錢途・房間 ${h(st.code)}</div>
       <div class="cr-wait-ava">${ava(S ? S.gender : st.g, 96, S ? S.look : st.look)}</div>
       <h2>${msg}</h2><div class="cr-dots"><i></i><i></i><i></i></div>
@@ -6198,6 +6230,285 @@ const CR = (() => {
   return {boot, setDur, extend, hostSetup, createRoom, hostStart, hostReveal, hostNext, hostEnd, hostMenu, tab, join, rejoin, pickG, leave, get state() { return st; }};
 })();
 CR.boot();
+</script>
+<script>
+/* =====================================================
+   v2.8 感情線 2.0：追求者、分手抉擇、復合、金錢觀衝突卡、網路交友詐騙、婚後財務、單身路線
+   每個抉擇都扣回一個理財觀念；不放劈腿、親密行為、懷孕等內容
+===================================================== */
+TERMS['保證人'] = {w:15, d:'答應替別人的借款負責。對方還不出來時，銀行可以直接找你還（連帶清償責任）。', ex:'朋友借 50 萬沒還，保證人可能要替他還 50 萬。'};
+TERMS['殺豬盤'] = {w:16, d:'先在交友軟體或社群談感情，取得信任後再帶你「投資」的詐騙。一開始讓你小賺，等你投入更多就消失。', ex:'網友說有內線投資平台、只能透過他操作，就是典型話術。'};
+const loveRnd = (y, k) => (((S.world && S.world.rm ? S.world.rm[y] || .5 : Math.random()) * 9973 + k * 0.618 + ((S.rom && S.rom.n) || 0) * 0.137) % 1);
+const exName = () => esc((S.rom.ex && S.rom.ex.name) || 'TA');
+
+/* ---------- 交往中的金錢觀衝突卡（依人生階段出現） ---------- */
+RCARDS.find(c => c.t === '要不要一起住？').A.cohab = true;
+RCARDS.push(
+  {t:'約會誰付錢？', ok:y => y <= 6, d:'每次約會都是你付錢，最近有點吃不消。{p}問你：「以後要不要改成 AA 制？」',
+   A:{t:'改成 AA 制，各付各的', love:3, dh:1, lsn:'AA 制或輪流請客都沒有對錯，重點是兩個人講好，不要有人默默吃虧。'},
+   B:{t:'繼續由你付，維持面子', cost:[6000, 6000], love:2, lsn:'為了面子超出預算，錢不夠時就只能刷卡。約會花費也要放進預算。'}},
+  {t:'{p}想分期買新手機', ok:y => y <= 6, d:'{p}想用 24 期 0 利率分期買一支 40,000 元的手機，還說：「你也換一支吧，每個月才 1,666！」',
+   A:{t:'一起分期買', cost:[20000, 20000], love:3, dh:2, lsn:'0 利率分期還是負債：每個月都要付，會排擠存錢和投資。'},
+   B:{t:'先一起算每月要付多少，再決定', love:4, lsn:'買之前先算「每月要付多少、會不會影響存錢」，分期才不會變成壓力。'}},
+  {t:'一起存旅行基金', d:'{p}提議開一個共同帳戶，兩個人每人先存 10,000 元，明年一起出國玩。',
+   A:{t:'開共同帳戶，講好用途和規則', joint:10000, love:5, lsn:'情侶共同帳戶要先講好：錢用在哪裡、如果分開了怎麼分。'},
+   B:{t:'各存各的，出發前再算', love:1, lsn:'各自存也可以，好處是財務清楚、不容易起爭執。'}},
+  {t:'遠距離戀愛', ok:y => y >= 5 && y <= 8, d:'{p}找到一份在外縣市的工作，你們要變成遠距離了。',
+   A:{t:'每週搭車見面', liv:18000, love:7, dh:1, lsn:'見面的交通費是固定支出，每年多 18,000 元也要放進預算。'},
+   B:{t:'平常視訊，每個月見一次', liv:6000, love:2, lsn:'用比較少的錢維持感情，但也要花心思經營。'}},
+  {t:'{p}請你當保證人', ok:y => isWork(y), d:'{p}想跟銀行貸款 50 萬開工作室，需要一位保證人，問你願不願意。',
+   A:{t:'答應當保證人', guar:true, lsn:'當保證人要負「連帶清償責任」：對方還不出來，銀行可以直接找你。再親的人也要量力而為。'},
+   B:{t:'不當保證人，但陪{p}一起看營運計畫', love:-3, lsn:'拒絕當保證人不代表不支持。可以用其他方式幫忙，例如一起檢查計畫、找創業貸款資源。'}},
+  {t:'{p}推你買虛擬貨幣', ok:y => isWork(y), d:'{p}興奮地說：「我朋友買了一個新幣，三個月翻三倍！我們一起投 10 萬吧！」',
+   A:{t:'一起投 10 萬', crypto:100000, lsn:'只聽別人賺錢就跟進是「從眾」。高風險投資只能用輸得起的閒錢，而且要先研究。'},
+   B:{t:'只用 5,000 元閒錢小額試試，先研究', love:-1, cost:[5000, 5000], dh:1, lsn:'高風險投資用輸得起的閒錢、小額參與，就算歸零也不影響生活。'}},
+  {t:'{p}被裁員了', ok:y => isWork(y), d:'{p}的公司縮編，{p}被裁員了，心情很低落，也擔心付不出房租。',
+   A:{t:'先幫忙付三個月房租', cost:[30000, 30000], love:8, dh:-1, lsn:'有能力幫忙很好，但要先確定自己的緊急預備金夠用。'},
+   B:{t:'陪{p}重新做預算、一起找工作', love:5, lsn:'這就是緊急預備金的用途：失業時能撐 3～6 個月，不必馬上借錢。'}}
+);
+/* ---------- 婚後 ---------- */
+MCARDS.unshift(
+  {t:'婚後家用怎麼分？', once:'split', d:'結婚後，你們要決定家裡的開銷怎麼分。',
+   A:{t:'每月家用各出一半', love:2, lsn:'各出一半簡單清楚，但收入差很多時，收入少的一方壓力會比較大。'},
+   B:{t:'依收入比例出家用，其他各自管理', love:5, dh:1, lsn:'依收入比例分攤比較公平，也保留各自的零用錢空間。'},
+   C:{t:'全部放進共同帳戶一起管', mvTd:30000, love:4, lsn:'全部共同管理很有團隊感，但要定期一起看帳，花錢前先溝通。'}},
+  {t:'租房還是存錢買房？', once:'house', d:'{p}問你：「我們要一直租房子，還是開始存頭期款？」',
+   A:{t:'每年存 60,000 進買房基金', mvTd:60000, love:3, dh:1, lsn:'買房要準備頭期款（通常是房價的二到三成），還要算每月房貸。'},
+   B:{t:'先租房，把這筆錢拿去投資 ETF', etf:60000, love:3, lsn:'租房和買房沒有標準答案，要看生活規劃、工作地點和手上的資金。'}}
+);
+/* ---------- 單身也有自己的故事（每回合第一年） ---------- */
+const SCARDS = [
+  {t:'週末要做什麼？', d:'一個人的週末，你想怎麼過？',
+   A:{t:'報名線上課程，投資自己', cost:[3000, 6000], dh:2, lsn:'投資自己（學習、技能）是報酬率很高的投資。'},
+   B:{t:'找朋友去爬山、野餐', cost:[500, 1000], dh:4, lsn:'快樂不一定要花大錢，朋友也是重要的支持。'}},
+  {t:'想養一隻貓', ok:y => y >= 3, d:'朋友家的貓生了小貓，問你要不要領養一隻。',
+   A:{t:'領養，好好照顧牠', pet:true, liv:12000, dh:6, lsn:'養寵物每年有飼料、看醫生的固定支出，領養前要先算進預算。'},
+   B:{t:'先去動物之家當志工', dh:3, lsn:'還沒準備好負擔固定支出時，當志工也是一種陪伴。'}},
+  {t:'朋友揪團出國', d:'好朋友揪你一起出國五天。',
+   A:{t:'一起去，住好一點', cost:[20000, 35000], dh:6},
+   B:{t:'一起去，選廉航和青年旅館', cost:[10000, 16000], dh:5, lsn:'同樣的旅程，做好比價可以省下一半預算。'}},
+  {t:'家人關心你的感情', ok:y => isWork(y), d:'過年回家，親戚一直問：「什麼時候帶對象回來？」',
+   A:{t:'笑笑地分享自己的目標和規劃', dh:2, lsn:'每個人的人生節奏不同，有自己的規劃最重要。'},
+   B:{t:'答應去相親看看', cost:[2000, 3000], dh:-1, meet:true}}
+];
+const SCAM = {t:'交友軟體上的完美對象', icon:'📱', d:'你在交友軟體認識了一個「完美」的人：長得好看、很會聊天，每天早安晚安。聊了一個月，對方說：「我有內線投資平台，帶你一起賺，穩賺不賠喔！」',
+  A:{t:'相信對方，先匯 50,000 試試', scam:true, lsn:'網路交友加上「帶你投資、穩賺不賠」，就是殺豬盤。見不到面、只肯在網路上聊、要你匯款，都是警訊。'},
+  B:{t:'上網查平台、打 165 查證', scamOk:true, dh:2, lsn:'先查證再行動：165 反詐騙專線可以幫你確認。網路交友不談錢，談錢就要提高警覺。'}};
+const TALK = {t:'感情亮紅燈', icon:'💬', d:'你和{p}最近常常因為小事吵架，見面也越來越少。{p}說：「我們好好談一談吧。」',
+  A:{t:'和平分手，把共同的錢分清楚', breakup:'peace', lsn:'分手時把共同帳戶、一起買的東西、借的錢講清楚，才不會留下財務糾紛。'},
+  B:{t:'好好溝通，安排一次約會', cost:[2000, 4000], love:15, dh:1, lsn:'感情和理財一樣需要經營：定期溝通、一起訂目標。'},
+  C:{t:'先冷處理，等對方開口', love:-6, dh:-2, lsn:'逃避問題不會讓問題消失，感情和財務都一樣。'}};
+const SUITOR = y => ({t:'有人向你示好', icon:'💐', d:`${isWork(y) ? '公司新來的同事' : '社團的同學'}對你很好，常常約你吃飯，好像對你有好感。你正在和{p}交往。`,
+  A:{t:'婉拒，保持適當距離', love:5, lsn:'清楚的界線，是對自己和另一半的尊重。'},
+  B:{t:'跟{p}坦白聊這件事', love:8, dh:1, lsn:'坦白溝通能建立信任，信任是一段關係最重要的資產。'},
+  C:{t:'發現自己對{p}沒感覺了，好好提分手', breakup:'peace', after:'meet', lsn:'想結束一段關係時，先好好說清楚再開始新的，也把共同的錢分清楚。'}});
+const REUNION = {t:'前任傳來訊息', icon:'📩', d:'分手一段時間後，{x}傳訊息給你：「最近好嗎？這段時間我想了很多……要不要出來吃個飯？」',
+  A:{t:'再給彼此一次機會', reunion:true, lsn:'復合前想清楚當初分開的原因，例如金錢觀不合，有沒有真的改變。'},
+  B:{t:'當朋友就好，祝福彼此', dh:2, lsn:'祝福過去，把時間投資在現在的自己身上。'}};
+
+/* ---------- 決定今年的感情事件 ---------- */
+function loveEventOf(y) {
+  const r = S.rom;
+  if (r.evY && r.evY.y === y) return r.evY.ev;
+  let ev = null;
+  if (r.st === 'dating') {
+    if (y >= 7 && r.love >= 70) ev = {kind:'propose'};
+    else if (r.love < 35 && r.talkY !== y - 1) ev = {kind:'card', c:TALK, talk:true};
+    else if (!r.suit && y >= 3 && loveRnd(y, 1) < .35) ev = {kind:'card', c:SUITOR(y), suit:true};
+    else ev = {kind:'card', c:romCardOf(y)};
+  } else if (r.st === 'married') ev = {kind:'card', c:romCardOf(y)};
+  else if (y % 2 === 1 && y >= 3) {
+    if (r.ex && !r.ex.asked && y >= r.ex.y + 2 && loveRnd(y, 2) < .6) ev = {kind:'card', c:REUNION, reunion:true};
+    else if (!S.scamSeen && (loveRnd(y, 3) < .5 || y >= 7)) ev = {kind:'card', c:SCAM, scam:true};
+    else if ((r.n || 0) < 3 && loveRnd(y, 4) < .3) ev = {kind:'meet'};
+    else { const L = SCARDS.filter(c => !c.ok || c.ok(y)); r.si = r.si || 0; ev = {kind:'card', c:L[(r.si++) % L.length], single:true}; }
+  }
+  r.evY = {y, ev};
+  return ev;
+}
+const _romStepL = romStep;
+romStep = function (y) {
+  const base = _romStepL.apply(this, arguments);
+  if (base === 'meet') return base;
+  const ev = loveEventOf(y);
+  if (!ev) return base;
+  return ev.kind === 'meet' ? 'meet' : 'card';
+};
+const _romCardOfL = romCardOf;
+romCardOf = function (y) {
+  const r = S.rom; r.used = r.used || [];
+  const list = (r.st === 'married' ? MCARDS : RCARDS).filter(c => (c.ok ? c.ok(y) : (!c.work || isWork(y))) && !(c.once && r.used.includes(c.once)));
+  r.ci = r.ci || 0;
+  const c = list[(r.ci++) % list.length];
+  if (c && c.once) r.used.push(c.once);
+  return c;
+};
+/* 分手：財務後果＋記錄前任 */
+function loveBreak(peace) {
+  const r = S.rom, notes = [];
+  r.ex = {name:r.name, g:r.g, hair:r.hair, shirt:r.shirt, y:S.year, peace};
+  if (r.cohab) { S.living += 30000; notes.push(`搬出一起住的房子：搬家費 ${money(12000)}，之後每年生活費 +30,000`); notes.push(pay(12000)); r.cohab = false; }
+  if (r.joint) {
+    if (peace) notes.push(`共同帳戶的 ${money(r.joint)} 講好各自拿回`);
+    else { const lost = Math.min(r.joint / 2, S.td); S.td -= lost; notes.push(`<span class="neg">不歡而散，共同帳戶的錢只拿回一半，少了 ${money(lost)}</span>`); }
+    r.joint = 0;
+  }
+  r.st = 'none'; r.broke = (r.broke || 0) + 1;
+  (S.romLog = S.romLog || []).push({y:S.year, t:`和 ${r.ex.name} ${peace ? '和平' : ''}分手`});
+  return notes.length ? `<br><span class="muted">${notes.join('；')}</span>` : '';
+}
+const _applyRomOptL = applyRomOpt;
+applyRomOpt = function (o) {
+  const r = S.rom; let pre = '';
+  if (o.cohab) r.cohab = true;
+  if (o.joint) { const m = Math.min(Math.max(S.cash, 0), o.joint); S.cash -= m; S.td += m; r.joint = (r.joint || 0) + m; pre += `你存了 ${money(m)} 進共同帳戶（放在定存）。`; }
+  if (o.etf) { const m = Math.floor(Math.min(Math.max(S.cash, 0), o.etf) / 1000) * 1000; if (m > 0) { S.cash -= m; S.fees += m * FEE; S.investIn += m; addStock(m * (1 - FEE), ['etf']); pre += `用活存買了 ${money(m)} 大盤 ETF。`; } }
+  if (o.pet) { S.pet = true; pre += '家裡多了一隻小貓，每天回家都有人等你。'; }
+  if (o.guar) {
+    if (loveRnd(S.year, 5) < .35) { const p = pay(100000); r.love += 2; S.happy -= 6; pre += `工作室撐了一年就收掉，貸款還不出來，銀行找上你這位保證人，你替${pn()}還了 100,000 元。幸福 −6。<br><span class="muted">${p}</span>`; }
+    else { r.love += 8; pre += `工作室經營得不錯，${pn()}按時還款，很感謝你的信任。感情 +8。`; }
+  }
+  if (o.crypto) {
+    const p = pay(o.crypto);
+    if (loveRnd(S.year, 6) < .3) { S.cash += o.crypto * 1.5; r.love += 3; S.happy += 3; pre += `運氣很好，幣價漲了 50%，你賣掉拿回 ${money(o.crypto * 1.5)}。但下次不一定這麼幸運。`; }
+    else { S.cash += o.crypto * .3; r.love -= 4; S.happy -= 6; pre += `幣價崩跌 70%，只拿回 ${money(o.crypto * .3)}。兩個人為了這件事吵了一架。感情 −4、幸福 −6。`; }
+    pre += `<br><span class="muted">${p}</span>`;
+  }
+  if (o.scam) { const p = pay(50000); S.happy -= 8; S.scamSeen = 'lost'; pre += `一開始平台顯示賺了 20%，但想領錢時，對方說要再匯「保證金」。你才發現是詐騙，50,000 元拿不回來，對方也消失了。幸福 −8。<br><span class="muted">${p}</span>`; }
+  if (o.scamOk) { S.scamSeen = 'ok'; unlock && BADGES.some(b => b.id === 'antiscam') && unlock('antiscam'); pre += `165 確認那個「投資平台」是假的！你封鎖了對方，也提醒朋友小心。`; }
+  if (o.reunion) { const x = r.ex; Object.assign(r, {st:'dating', name:x.name, g:x.g, hair:x.hair, shirt:x.shirt, love:x.peace ? 55 : 45, since:S.year, ci:0}); x.asked = true; S.happy += 4; (S.romLog = S.romLog || []).push({y:S.year, t:`和 ${x.name} 復合`}); pre += `你們復合了！這次說好有事一定要先溝通。幸福 +4。`; }
+  if (o.meet) { S.rom.blind = S.year; pre += '相親對象人不錯，你們交換了聯絡方式。明年也許會有新的發展。'; }
+  const res = _applyRomOptL.apply(this, arguments);
+  return pre + (pre && res ? ' ' : '') + res;
+};
+/* 年底自動分手（感情值太低）也有財務後果 */
+const _romYearEndL = romYearEnd;
+romYearEnd = function (y) {
+  const out = _romYearEndL.apply(this, arguments);
+  if (out.breakup) { S.rom.st = 'dating'; S.rom.broke = Math.max((S.rom.broke || 1) - 1, 0); (S.romLog || []).pop(); out.txt += loveBreak(false); }
+  return out;
+};
+/* 感情卡：支援 A／B／C 三個選項與特殊事件 */
+showRomCard = function (log, next) {
+  const y = S.year, r = S.rom, ev = loveEventOf(y) || {kind:'card', c:romCardOf(y)};
+  if (ev.kind === 'propose') return showPropose(log, next);
+  if (ev.kind === 'meet') return showMeet(log, next);
+  const c = ev.c; if (!c) return next();
+  if (ev.suit) r.suit = true;
+  if (ev.talk) r.talkY = y;
+  if (ev.scam) S.scamSeen = S.scamSeen || 'seen';
+  if (ev.reunion && r.ex) r.ex.asked = true;
+  const w = isWork(y) ? 1 : 0, fill = s => fillP(s).replace(/\{x\}/g, exName());
+  const fx = o => [o.cost && `−${money(o.cost[w])}`, o.liv && `每年生活費 ${signMoney(o.liv)}`, (o.mvTd || o.joint) && '活存轉定存', o.etf && '活存買 ETF', o.love && `感情 ${o.love > 0 ? '+' : '−'}${Math.abs(o.love)}`, o.dh && `幸福 ${o.dh > 0 ? '+' : '−'}${Math.abs(o.dh)}`, o.guar && '有風險', o.crypto && '−$100,000・高風險', o.scam && '−$50,000？', o.breakup && '結束這段感情', o.pet && '每年多一筆飼養費'].filter(Boolean).join('・');
+  const head = ev.single ? '單身日常' : ev.scam ? '網路交友' : ev.reunion ? '感情線：前任' : r.st === 'married' ? '婚姻生活' : '感情卡';
+  const ks = ['A', 'B', 'C'].filter(k => c[k]);
+  const bg = modal(`<div class="card romcard"><div class="ct"><span class="icon">${c.icon || (ev.single ? '🌱' : r.st === 'married' ? '💒' : '💞')}</span>${head}：${fill(c.t)}${romOn() ? `<span class="wk">感情值 ${r.love}</span>` : ''}</div>
+    <p class="mt">${fill(c.d)}</p></div>
+    <div id="rcOpts">${ks.map((k, i) => `<button class="btn opt ${['pink', 'blue', ''][i]}" data-k="${k}">${k}. ${fill(c[k].t)}<small class="fx">${fx(c[k])}</small></button>`).join('')}</div>`, [], {locked:true});
+  BGM.sfx('light');
+  bg.querySelectorAll('#rcOpts .btn').forEach(b => b.onclick = () => {
+    const o = c[b.dataset.k], title = fill(c.t), pick = fill(o.t);
+    let res;
+    if (o.breakup) { const p = pn(); const t = loveBreak(o.breakup === 'peace'); S.happy = clamp(S.happy - 6, 0, 100); res = `你和${p}坐下來好好談，決定和平分手，祝福彼此。幸福 −6。${t}`; }
+    else res = applyRomOpt(o);
+    S.rom.love = clamp(S.rom.love, 0, 100); S.happy = clamp(Math.round(S.happy), 0, 100);
+    log.rom = {t:title, pick, res, lsn:o.lsn};
+    bg.remove();
+    if (o.after === 'meet') return showMeet(log, () => { log.rom.res = res + '<br>' + log.rom.res; log.rom.t = title + '→新的相遇'; next(); });
+    next();
+  });
+};
+/* 相親：隔年遇到新的人 */
+const _romStepL2 = romStep;
+romStep = function (y) {
+  const r = S.rom;
+  if (r.blind && y > r.blind && (r.st === 'none' || r.st === 'solo')) { r.blind = 0; r.evY = {y, ev:{kind:'meet'}}; return 'meet'; }
+  return _romStepL2.apply(this, arguments);
+};
+/* 徽章、結局標籤 */
+BADGES.push({id:'antiscam', i:'🛡', n:'識破殺豬盤', d:'在交友軟體遇到投資話術，先查證沒有上當', w:16});
+const _endTagsL = endTags;
+endTags = function (st = S) {
+  const t = _endTagsL.apply(this, arguments) || [];
+  if (st.scamSeen === 'ok') t.push('🛡 識破殺豬盤');
+  if ((st.romLog || []).some(x => /復合/.test(x.t))) t.push('💞 破鏡重圓');
+  if (st.pet) t.push('🐱 毛小孩家長');
+  return t;
+};
+
+/* =====================================================
+   v2.7 一回合＝兩年：第 1、3、5、7、9 年照常操作（快報、快問快答、分配、待辦），
+   結算後自動進入下一年，用同一份分配再結算一次；第二年的抉擇卡、大事件、高潮照樣出現。
+   第二年待辦：上一年的兩件事還能做就沿用；有新的選項（例如大四的國考、研究所）就跳出來讓你選。
+===================================================== */
+const ROUND = {sum:null, busy:false};
+const roundFirst = y => y % 2 === 1;
+function roundMute(fn) {
+  const sv = {renderResult, show, flushBadges, coinBurst};
+  renderResult = () => {}; flushBadges = () => {}; coinBurst = () => {};
+  show = id => { if (id !== 's-result' && id !== 's-news') sv.show(id); };
+  try { return fn(); } finally { renderResult = sv.renderResult; show = sv.show; flushBadges = sv.flushBadges; coinBurst = sv.coinBurst; }
+}
+function roundActPick(y, carry, fresh, done) {
+  const list = actsFor(y), sel = carry.slice(0, 2);
+  const bg = modal(`<div class="rd-act"><div class="ct">📅 第 ${y} 年的 2 件事</div>
+    <p class="muted">${fresh.length ? '今年有新的選項（標 <b class="rd-new">新</b>），想清楚再選！' : '去年的待辦有些今年不能做了，請重新選。'}</p>
+    <div class="act-grid" id="rdActs"></div></div>`, [], {locked:true});
+  const draw = () => {
+    bg.querySelector('#rdActs').innerHTML = list.map(a => `<button class="act ${a.goal ? 'goal-act' : ''} ${sel.includes(a.id) ? 'on' : ''}" data-id="${a.id}"><span class="ci">${a.i}</span><b>${a.n}${fresh.includes(a.id) ? ' <b class="rd-new">新</b>' : ''}</b><small>${actFxText(a, y)}</small></button>`).join('');
+    bg.querySelectorAll('#rdActs .act').forEach(b => b.onclick = () => { const id = b.dataset.id, i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else { if (sel.length >= 2) sel.shift(); sel.push(id); } BGM.sfx('click'); draw(); });
+  };
+  draw();
+  const row = bg.querySelector('.row');
+  row.innerHTML = '<button class="btn green" id="rdGo">好，決定了 ▶</button>';
+  row.querySelector('#rdGo').onclick = () => {
+    list.forEach(a => { if (sel.length < 2 && !sel.includes(a.id)) sel.push(a.id); });
+    bg.remove(); S.curActs = sel.slice(0, 2); done();
+  };
+}
+const _settleR = settle;
+settle = function (log) {
+  if (settle.silent || ROUND.busy || !S || !roundFirst(S.year) || S.year >= 10) { const r = _settleR.apply(this, arguments); ROUND.busy = false; return r; }
+  const y1 = S.year, a1 = {...S.allocs[S.allocs.length - 1]}, acts1 = [...(S.curActs || [])], ids1 = actsFor(y1).map(a => a.id);
+  const t0 = total(), L0 = S.light, q = S.qPending, mix = S.mix;
+  S.qPending = null;
+  roundMute(() => _settleR.call(this, log));
+  const h1 = S.hist[S.hist.length - 1];
+  roundMute(() => nextYear());
+  const fu = (document.querySelector('#s-news .fu') || {}).outerHTML || '';
+  ROUND.sum = {y1, y2:S.year, t0, t1:h1.total, ev:h1.ev, L0, L1:S.light, acts:acts1.map(id => actOf(id)).filter(Boolean), log, fu};
+  S.qPending = q; S.mix = mix;
+  S.cur = {...a1};
+  const y2 = S.year, ok = acts1.filter(id => { const a = actOf(id); return a && a.ok(y2); });
+  const fresh = actsFor(y2).map(a => a.id).filter(id => !ids1.includes(id));
+  const go = () => { ROUND.busy = true; submitAlloc(); };
+  if (ok.length === 2 && !fresh.length) { S.curActs = ok; go(); }
+  else roundActPick(y2, ok, fresh, go);
+};
+/* 第二年的結算畫面：上面多一張「第一年回顧」 */
+const _rrR = renderResult;
+renderResult = function (R) {
+  const out = _rrR.apply(this, arguments);
+  const m = ROUND.sum;
+  if (m && R && R.y === m.y2) {
+    const el = $('#s-result'), hd = el && el.querySelector('.rs-head h2');
+    if (hd) hd.textContent = `第 ${m.y1}～${m.y2} 年結算`;
+    const d = m.t1 - m.t0, ch = (m.log && m.log.choice) ? `<div>🃏 ${esc(m.log.choice.card.title)}：${String(m.log.choice.pick).replace(/<[^>]+>/g, '')}</div>` : '';
+    const html = `<div class="box rd-sum"><div class="rd-h">📅 第 ${m.y1} 年回顧</div>
+      <div class="rd-g"><div><small>總資產</small><b>${money(m.t0)} → ${money(m.t1)}</b><span class="${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '+' : '−'}${money(Math.abs(d))}</span></div>
+      <div><small>景氣燈號</small><b>${lightSw(m.L0)}${LIGHTS[m.L0].n} → ${lightSw(m.L1)}${LIGHTS[m.L1].n}</b></div>
+      <div><small>意外事件</small><b>${esc(m.ev || '平安的一年')}</b></div>
+      <div><small>完成的事</small><b>${m.acts.map(a => a.i + ' ' + a.n).join('、') || '—'}</b></div></div>${ch}${m.fu}
+      <p class="muted">下面是第 ${m.y2} 年的明細，同樣的分配比例又用了一年。</p></div>`;
+    const chg = el && el.querySelector('.rs-chg'), dd = total() - m.t0;
+    if (chg) { chg.className = 'rs-chg ' + (dd >= 0 ? 'pos' : 'neg'); chg.innerHTML = `這兩年${dd >= 0 ? '多了' : '少了'} <b>${money(Math.abs(dd))}</b>`; }
+    el.querySelectorAll('.rs-h3').forEach(h => { h.firstChild.textContent = h.firstChild.textContent.replace('今年', `第 ${m.y2} 年`); });
+    const anchor = el && el.querySelector('.box');
+    if (anchor) anchor.insertAdjacentHTML('beforebegin', html);
+    ROUND.sum = null;
+  }
+  return out;
+};
 </script>
 </body>
 </html>
