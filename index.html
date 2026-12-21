@@ -6435,6 +6435,8 @@ endTags = function (st = S) {
   if (st.pet) t.push('🐱 毛小孩家長');
   return t;
 };
+/* 封面的徽章數在載入時就算好了，新增徽章後要重算一次 */
+try { if (!S && document.getElementById('s-title') && !document.getElementById('s-title').classList.contains('hidden')) renderTitle(); } catch (e) {}
 
 /* =====================================================
    v2.7 一回合＝兩年：第 1、3、5、7、9 年照常操作（快報、快問快答、分配、待辦），
