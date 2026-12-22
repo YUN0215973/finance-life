@@ -701,7 +701,9 @@ body.art-wait #s-create .gcard svg{visibility:hidden}
   #s-result>.box.rs~*{grid-column:1}
 }
 /* v3.0 人生目標 2.0 */
-.act.goal-act b::after{content:'⭐ 目標';display:inline-block;margin-left:6px;font-size:11px;background:#FFB34D;color:#fff;border-radius:99px;padding:0 7px;vertical-align:middle}
+/* v3.1 目標待辦不特別標記，讓學生自己判斷 */
+.act.goal-act{background:#fff;border-color:var(--line,#EEDFD0)}
+.act.goal-act.on{background:#FFF4D6;border-color:#FFB34D}
 .goal-adv{background:#FFF8E6;border:2px solid #FFE2A6;border-radius:16px;margin:6px 0 10px;font-size:14px;overflow:hidden}
 .goal-adv summary,.goal-cp summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:9px 12px;user-select:none}
 .goal-adv summary::-webkit-details-marker,.goal-cp summary::-webkit-details-marker{display:none}
@@ -729,6 +731,34 @@ details[open]>summary .ga-c{transform:rotate(180deg)}
 .gq-bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD27A,#FF9F43)}
 .gq.ok .gq-bar i{background:linear-gradient(90deg,#9BE8BE,#45BE7E)}
 .gq-list{margin:8px 0 4px}
+
+/* v3.1 住處、特質、開場、天賦、封面、小鎮故事 */
+.opt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+@media (max-width:420px){.opt-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;border:2px solid #EEDFD0;border-radius:16px;padding:9px 10px;cursor:pointer;font:inherit;color:inherit;transition:transform .15s}
+.opt-card:hover{transform:translateY(-2px)}
+.opt-card.sel{border-color:#FF9F43;background:#FFF6EA;box-shadow:0 0 0 3px #FFE2C2}
+.opt-card .oc-i{font-size:24px;line-height:1}
+.opt-card b{font-size:15px}.opt-card small{font-size:12px;color:var(--dgray);line-height:1.35}
+.opt-card small.pos{color:#2E9E62}.opt-card small.neg{color:#D9534F}
+.opt-card em{font-style:normal;font-size:11px;color:#B07A2A;font-weight:700}
+.intro p{line-height:1.7}
+.intro-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.intro-tags span{background:#FFF4E5;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.intro-tags span:empty{display:none}
+.talent{text-align:center;background:linear-gradient(135deg,#FFF8E6,#FFEFF5);border:2px solid #FFD98A}
+.talent small{display:block;color:var(--dgray)}.talent b{display:block;font-size:24px;margin:6px 0}
+#btnDaily small{font-size:12px;opacity:.85;margin-left:4px}
+.ver-box{margin:14px auto 0;max-width:320px;font-size:13px;color:var(--dgray);text-align:left}
+.ver-box summary{cursor:pointer;text-align:center;list-style:none;font-weight:700}
+.ver-box summary::-webkit-details-marker{display:none}
+.ver-box ul{margin:6px 0 0;padding-left:20px;line-height:1.7}
+.t-story{margin-top:10px;background:#F4F9FF;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.6}
+.t-story span{display:inline-block;margin-left:6px;background:#4C9BE8;color:#fff;border-radius:99px;font-size:11px;padding:0 7px}
+.t-gem{margin-top:8px;border-radius:12px;padding:8px 10px;font-size:14px}
+.t-gem.new{background:#FFF4D6;border:2px solid #FFD27A;font-weight:700}.t-gem.got{background:#F2FBF5;color:#2E9E62}.t-gem.lock{background:#F5F1EC;color:var(--dgray)}
+.t2-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;color:var(--dgray);margin:6px 0 0}
+#btnDaily{background:linear-gradient(180deg,#B9A2F5,#8E72E0);box-shadow:0 4px 0 #6E54C2;color:#fff}
 </style>
 </head>
 <body>
@@ -6687,6 +6717,194 @@ renderEnd = function () {
   if (gl && box && !box.nextElementSibling?.classList?.contains('gq-list')) box.insertAdjacentHTML('afterend', `<div class="gq-list">${reqRows(goalReqs(), false)}</div>`);
   return out;
 };
+
+/* =====================================================
+   v3.1 參考其他人生模擬遊戲加入：
+   住處選擇、個人特質、開場故事＋結局揭曉理財天賦、封面版本號＋更新重點、今日挑戰、小鎮故事收集＋寶藏
+===================================================== */
+const GAME_VER = 'v3.1';
+const GAME_NEWS = ['🏠 大學住哪裡、✨ 個人特質，每次玩都不一樣', '🗓 今日挑戰：每天一組景氣，下課也能比分數', '📖 小鎮故事收集和 💎 隱藏寶藏'];
+
+/* ---------- 1. 住處 ---------- */
+const HOMES = [
+  {id:'dorm', i:'🏫', n:'學校宿舍', d:'最便宜，生活規律', fx:'生活費每月 9,000'},
+  {id:'rent', i:'🏢', n:'校外租屋', d:'自由、有自己的空間，但房租貴', fx:'生活費每月 +3,000・幸福 +6'},
+  {id:'home', i:'🏡', n:'住家裡通勤', d:'最省錢，但每天通勤很累', fx:'生活費每月 −3,000・大學每年健康 −3'}
+];
+/* ---------- 2. 個人特質 ---------- */
+const TRAITS = [
+  {id:'hamster', i:'🐿', n:'小倉鼠', good:'活存＋定存每年多 0.5% 利息', bad:'享樂超過 15% 會有罪惡感，幸福 −2'},
+  {id:'shopper', i:'🛍', n:'購物狂', good:'每年幸福 +3', bad:'每年衝動消費 3,000～8,000 元'},
+  {id:'nerd',    i:'📚', n:'學霸',   good:'快問快答答對多拿 2,000 元', bad:'不太出門，每年幸福 −1'},
+  {id:'sporty',  i:'🏃', n:'運動咖', good:'每年健康 +3', bad:'每年運動裝備和報名費 3,000 元'},
+  {id:'social',  i:'🎉', n:'社交咖', good:'每年幸福 +2、感情值 +3', bad:'每年聚餐花費 5,000 元'},
+  {id:'owl',     i:'🦉', n:'夜貓子', good:'晚上接案，每年多賺 6,000 元', bad:'作息不正常，每年健康 −3'}
+];
+const traitOf = (st = S) => TRAITS.find(t => t.id === (st && st.trait));
+const homeOf = (st = S) => HOMES.find(h => h.id === ((st && st.home) || 'dorm'));
+draft.home = draft.home || 'dorm';
+draft.trait = draft.trait || '';
+function pickHome(id) { draft.home = id; document.querySelectorAll('#homePick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === id)); BGM.sfx('click'); }
+function pickTrait(id) { draft.trait = id; document.querySelectorAll('#traitPick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === id)); BGM.sfx('click'); }
+function injectCreate() {
+  const sc = document.getElementById('s-create'); if (!sc || sc.querySelector('#homePick')) return;
+  const h = [...sc.querySelectorAll('h3')].find(x => /遊戲模式/.test(x.textContent)); if (!h) return;
+  h.insertAdjacentHTML('beforebegin', `<h3>🏠 大學四年住哪裡？</h3>
+    <div class="opt-grid" id="homePick">${HOMES.map(o => `<button class="opt-card ${o.id === draft.home ? 'sel' : ''}" data-id="${o.id}" onclick="pickHome('${o.id}')"><span class="oc-i">${o.i}</span><b>${o.n}</b><small>${o.d}</small><em>${o.fx}</em></button>`).join('')}</div>
+    <h3>✨ 選一個個人特質</h3>
+    <div class="opt-grid three" id="traitPick">${TRAITS.map(o => `<button class="opt-card ${o.id === draft.trait ? 'sel' : ''}" data-id="${o.id}" onclick="pickTrait('${o.id}')"><span class="oc-i">${o.i}</span><b>${o.n}</b><small class="pos">＋ ${o.good}</small><small class="neg">－ ${o.bad}</small></button>`).join('')}</div>
+    <p class="muted">特質有好處也有代價，沒有最好的，看你想怎麼玩。不選就是「普通人」。</p>`);
+}
+injectCreate();
+const _goCreateX = goCreate;
+goCreate = function () { const r = _goCreateX.apply(this, arguments); draft.home = draft.home || 'dorm'; draft.trait = draft.trait || ''; injectCreate(); document.querySelectorAll('#homePick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === draft.home)); document.querySelectorAll('#traitPick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === draft.trait)); return r; };
+const _newStateX = newState;
+newState = function () {
+  const st = _newStateX.apply(this, arguments);
+  st.home = draft.home || 'dorm'; st.trait = draft.trait || '';
+  if (st.home === 'rent') { st.living += 36000; st.happy += 6; }
+  if (st.home === 'home') st.living -= 36000;
+  return st;
+};
+/* 每年年初：住處、特質的效果（第 1 年也算） */
+function yearlyTraits() {
+  const t = traitOf(), y = S.year, notes = [];
+  if (S.home === 'home' && y <= 4) { S.health = clamp((S.health ?? 70) - 3, 0, 100); notes.push('🏡 通勤好累，健康 −3'); }
+  if (!t) return notes;
+  const last = (S.allocs || [])[S.allocs.length - 1];
+  if (t.id === 'hamster') { const b = Math.round((Math.max(S.cash, 0) + (S.td || 0)) * .005); if (b > 0) { S.cash += b; notes.push(`🐿 多賺利息 ${money(b)}`); } if (last && last.fun > 15) { S.happy = clamp(S.happy - 2, 0, 100); notes.push('🐿 花太多有罪惡感，幸福 −2'); } }
+  if (t.id === 'shopper') { const c = 3000 + Math.round(((S.world.rm && S.world.rm[y]) || .5) * 5000 / 100) * 100; S.happy = clamp(S.happy + 3, 0, 100); pay(c); notes.push(`🛍 衝動購物 −${money(c)}，幸福 +3`); }
+  if (t.id === 'nerd') { S.happy = clamp(S.happy - 1, 0, 100); }
+  if (t.id === 'sporty') { S.health = clamp((S.health ?? 70) + 3, 0, 100); pay(3000); notes.push('🏃 運動花費 −$3,000，健康 +3'); }
+  if (t.id === 'social') { S.happy = clamp(S.happy + 2, 0, 100); if (S.rom && (S.rom.st === 'dating' || S.rom.st === 'married')) S.rom.love = clamp(S.rom.love + 3, 0, 100); pay(5000); notes.push('🎉 聚餐 −$5,000，幸福 +2'); }
+  if (t.id === 'owl') { S.cash += 6000; S.health = clamp((S.health ?? 70) - 3, 0, 100); notes.push('🦉 接案 +$6,000，健康 −3'); }
+  return notes;
+}
+/* 學霸：快問快答答對多 2,000 */
+const _settleX = settle;
+settle = function (log) {
+  if (!settle.silent && S && S.trait === 'nerd' && S.qPending && S.qPending.ok) { S.cash += 2000; S.qPending.nerd = true; }
+  return _settleX.apply(this, arguments);
+};
+
+/* ---------- 3. 開場故事＋理財天賦 ---------- */
+const MATES = ['小吳', '小蘇', '阿凱', '小芸', '阿哲', '小安', '佳佳', '大雄'];
+function introStory() {
+  const r = (S.world.rm && S.world.rm[1]) || .5, a = MATES[Math.floor(r * 8) % 8], b = MATES[(Math.floor(r * 8) + 3) % 8], h = homeOf(), t = traitOf();
+  const where = S.home === 'rent' ? `學校附近，和${a}合租的小套房` : S.home === 'home' ? '家裡，每天搭車通勤上學' : `學校宿舍，室友是${a}和${b}`;
+  return `<div class="intro"><div class="ct">📖 18 歲的我</div>
+    <p>我是 <b>${esc(S.name)}</b>，剛從高三畢業，就要成為大一新鮮人。我住在${where}。</p>
+    <p>家裡每個月給我 <b>${money(S.family / 12)}</b> 生活費，再加上打工每月 <b>${money(S.partTime / 12)}</b>。銀行剛幫我開了人生第一張<b>金融卡</b>，帳戶裡有 <b>${money(S.cash)}</b>。</p>
+    <div class="intro-tags"><span>${h.i} ${h.n}</span>${t ? `<span>${t.i} ${t.n}</span>` : '<span>🙂 普通人</span>'}<span>${goalOf(S) ? goalOf(S).i + ' 目標：' + goalOf(S).n : ''}</span><span>🎁 理財天賦：？？？（28 歲揭曉）</span></div>
+    <p class="muted">接下來的十年，每個選擇都會決定我變成什麼樣的人。</p></div>`;
+}
+const _nextYearX = nextYear;
+nextYear = function () {
+  if (S && S.year === 0 && !S.introDone) {
+    S.introDone = true; const args = arguments, self = this;
+    const bg = modal(introStory(), [], {locked:true});
+    const row = bg.querySelector('.row'); row.innerHTML = '<button class="btn green big" id="introGo">走進大學 ▶</button>';
+    row.querySelector("#introGo").onclick = () => { bg.remove(); BGM.sfx("click"); nextYear.apply(self, args); };
+    return;
+  }
+  const r = _nextYearX.apply(this, arguments);
+  if (S && S.year >= 1 && S.traitY !== S.year) { S.traitY = S.year; const n = yearlyTraits(); if (n.length && !settle.silent) { try { renderHud(); } catch (e) {} setTimeout(() => toast(n.join('　')), 900); } }
+  return r;
+};
+function talentOf(st = S) {
+  const bs = st.badges || [], al = st.allocs || [];
+  const L = [
+    [bs.includes('contra'), '🔄 冷靜的逆勢投資家', '景氣冷的時候你敢買、熱的時候你懂得收手。'],
+    [stkYears(st) >= 10, '🏃 定期定額的長跑者', '十年都沒有停止投資，複利最喜歡你這種人。'],
+    [(st.scamSafe || 0) >= 2 || st.scamSeen === 'ok', '🕵 看穿話術的偵探', '穩賺不賠、內線消息，都騙不了你。'],
+    [(st.good || 0) >= 4, '🧭 做對選擇的決策者', '抉擇卡幾乎都選到好選項，你很會想清楚再做決定。'],
+    [st.insuredYears >= 10 && st.cash + (st.td || 0) >= st.living / 2, '🛡 未雨綢繆的守護者', '保險和緊急預備金一直都在，意外來了也不怕。'],
+    [st.happy >= 85, '🌈 懂得享受的生活家', '錢夠用、也活得開心，你知道錢是拿來過好生活的。'],
+    [(st.health ?? 70) >= 90, '💪 健康第一的實踐家', '你知道身體才是最大的資產。'],
+    [al.length && al.reduce((s, a) => s + a.fun, 0) / al.length <= 10, '🐜 能省則省的螞蟻', '你很能忍住想花的衝動，存錢一把罩。']
+  ];
+  const hit = L.find(x => x[0]);
+  return hit ? {n:hit[1], d:hit[2]} : {n:'🌱 穩紮穩打的成長者', d:'沒有特別突出，但每一步都走得很穩。'};
+}
+const _renderEndX = renderEnd;
+renderEnd = function () {
+  const out = _renderEndX.apply(this, arguments);
+  const sc = document.getElementById('s-end'), first = sc && sc.querySelector('.box');
+  if (first && !sc.querySelector('.talent')) { const t = talentOf(); first.insertAdjacentHTML('afterend', `<div class="box talent"><small>🎁 十年前的「？？？」揭曉了！你的理財天賦是</small><b>${t.n}</b><p>${t.d}</p></div>`); }
+  return out;
+};
+
+/* ---------- 4. 封面版本號＋更新重點、5. 今日挑戰 ---------- */
+const todayCode = () => { const d = new Date(); return String((d.getFullYear() % 100) * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
+function startDaily() {
+  goCreate(); pickMode('class'); const c = $('#codeInput'); if (c) c.value = todayCode();
+  setTimeout(() => toast(`🗓 今日挑戰代碼 ${todayCode()}：今天玩的人都是同一段景氣`), 300);
+}
+function injectTitle() {
+  const t = document.getElementById('s-title'); if (!t || t.querySelector('.ver-box')) return;
+  const btns = [...t.querySelectorAll('button')], ng = btns.find(b => /新遊戲/.test(b.textContent));
+  if (ng && !t.querySelector('#btnDaily')) ng.insertAdjacentHTML('afterend', `<button class="btn blue big" id="btnDaily" onclick="startDaily()">🗓 今日挑戰 <small>${todayCode()}</small></button>`);
+  t.insertAdjacentHTML('beforeend', `<details class="ver-box"><summary>${GAME_VER} 更新重點 ▾</summary><ul>${GAME_NEWS.map(x => `<li>${x}</li>`).join('')}</ul></details>`);
+}
+injectTitle();
+
+/* ---------- 6. 小鎮故事收集＋寶藏 ---------- */
+const TOWN_STORY = {
+  school:'📖 圖書館的老館員說：「我年輕時每個月存薪水的一成，四十年後退休，那一成變成了一棟房子。」',
+  company:'📖 店長說：「我第一份打工時薪 66 元，最大的收穫不是錢，是學會準時和負責。」',
+  cbank:'📖 中央銀行的牆上寫著：「物價穩定，是央行最重要的工作。」升息、降息都是為了它。',
+  bank:'📖 櫃檯阿姨拿出一本泛黃的存摺：「這是我阿嬤幫我開的第一個帳戶，裡面只有 100 元。」',
+  exch:'📖 交易所大廳的看板寫著：台股在 1990 年衝上 12,682 點後崩跌，很多人因為借錢買股而破產。',
+  ins:'📖 保險員說：「保險不是用來賺錢的，是讓意外發生時，你的生活不會一起倒下。」',
+  hosp:'📖 護理師說：「最常見的『破產原因』之一，是生病後收入中斷又沒有保障。」',
+  home:'📖 媽媽說：「你小時候的紅包，我都幫你存起來了。」原來理財從很早就開始了。',
+  park:'📖 公園的老爺爺說：「錢買得到很多東西，但買不到時間。記得常來散步。」',
+  credit:'📖 信用中心的海報寫著：「信用就像鏡子，碎了很難補。」按時繳款，分數才會慢慢升高。'
+};
+const TREASURE = {
+  bank:   [st => st.cash + (st.td || 0) >= 500000, '💎 金庫鑰匙', '活存＋定存破 50 萬，銀行經理請你參觀金庫！'],
+  exch:   [st => st.stock >= 500000, '💎 金牛雕像', '股票／ETF 破 50 萬，你在交易所門口摸到了幸運金牛！'],
+  hosp:   [st => (st.health ?? 70) >= 90, '💎 健康獎盃', '健康值 90 以上，醫院頒給你「年度健康寶寶」獎盃！'],
+  park:   [st => st.happy >= 85, '💎 四葉幸運草', '幸福值 85 以上，你在公園找到一株四葉幸運草！'],
+  credit: [st => (st.credit ?? 500) >= 750, '💎 金卡', '信用分數 750 以上，銀行寄來一張金卡邀請！']
+};
+BADGES.push({id:'storyteller', i:'📖', n:'小鎮說書人', d:'收集小鎮全部 10 個故事', w:0}, {id:'hunter', i:'💎', n:'尋寶高手', d:'找到小鎮全部 5 個隱藏寶藏', w:0});
+const _townInfoX = townInfo;
+townInfo = function (id) {
+  let html = _townInfoX.apply(this, arguments);
+  if (!S) return html;
+  S.townStory = S.townStory || {}; S.townGem = S.townGem || {};
+  if (TOWN_STORY[id]) { const nw = !S.townStory[id]; S.townStory[id] = 1; html += `<div class="t-story ${nw ? 'new' : ''}">${TOWN_STORY[id]}${nw ? '<span>新故事！</span>' : ''}</div>`; }
+  const g = TREASURE[id];
+  if (g) {
+    if (S.townGem[id]) html += `<div class="t-gem got">${g[1]}：已收集</div>`;
+    else if (g[0](S)) { S.townGem[id] = 1; html += `<div class="t-gem new">${g[1]} 發現隱藏寶藏！<br><small>${g[2]}</small></div>`; BGM.sfx('badge'); }
+    else html += `<div class="t-gem lock">💎 這裡好像藏著什麼……（條件達成才會出現）</div>`;
+  }
+  if (Object.keys(S.townStory).length >= 10) unlock('storyteller');
+  if (Object.keys(S.townGem).length >= 5) unlock('hunter');
+  setTimeout(townLegend, 0);
+  return html;
+};
+function townLegend() {
+  const w = document.querySelector('.town2d-wrap'); if (!w || !S) return;
+  let el = document.querySelector('.t2-legend');
+  if (!el) { (document.querySelector('.t2-swipe') || w).insertAdjacentHTML('afterend', '<div class="t2-legend"></div>'); el = document.querySelector('.t2-legend'); }
+  el.innerHTML = `<span>✨ 還沒探索</span><span>📖 故事 ${Object.keys(S.townStory || {}).length}/10</span><span>💎 寶藏 ${Object.keys(S.townGem || {}).length}/5</span>`;
+}
+const _openTownX = openTown;
+openTown = function () { const r = _openTownX.apply(this, arguments); setTimeout(townLegend, 0); return r; };
+
+/* 房間：租屋、住家裡的大學生用租屋處插畫 */
+const _buildRoomX = buildRoomSVG;
+buildRoomSVG = function (V) {
+  if (S && S.home && S.home !== 'dorm' && ART.room_flat && ART.room_dorm && (!V.work || V.grad) && S.year <= 4) {
+    const d = ART.room_dorm; ART.room_dorm = ART.room_flat;
+    try { return _buildRoomX.apply(this, arguments); } finally { ART.room_dorm = d; }
+  }
+  return _buildRoomX.apply(this, arguments);
+};
+try { if (!S && document.getElementById('s-title') && !document.getElementById('s-title').classList.contains('hidden')) renderTitle(); } catch (e) {}
 
 /* =====================================================
    v2.7 一回合＝兩年：第 1、3、5、7、9 年照常操作（快報、快問快答、分配、待辦），
