@@ -759,6 +759,11 @@ details[open]>summary .ga-c{transform:rotate(180deg)}
 .t-gem.new{background:#FFF4D6;border:2px solid #FFD27A;font-weight:700}.t-gem.got{background:#F2FBF5;color:#2E9E62}.t-gem.lock{background:#F5F1EC;color:var(--dgray)}
 .t2-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;color:var(--dgray);margin:6px 0 0}
 #btnDaily{background:linear-gradient(180deg,#B9A2F5,#8E72E0);box-shadow:0 4px 0 #6E54C2;color:#fff}
+.rank-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.cr-end-rank{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#FFF3D6,#FFE4EC);border:2px solid #FFD27A;border-radius:20px;padding:12px 16px;margin:0 0 12px}
+.cr-end-rank .m{font-size:44px;line-height:1}
+.cr-end-rank b{display:block;font-size:28px;font-weight:900;color:#E2603F}
+.cr-end-rank small{display:block;color:var(--dgray);font-size:12px}
 </style>
 </head>
 <body>
@@ -5605,14 +5610,14 @@ const ART_LIST = ['title', 'm_college', 'm_work', 'm_grad', 'f_college', 'f_work
 const faceIdx = (mood, mask) => mask ? 3 : mood >= 70 ? 0 : mood >= 30 ? 1 : 2;
 /* 表情 2×2、圖示 4×4：一張圖切成小格 */
 const spriteCSS = (src, n, i) => `background-image:url(${src});background-size:${n * 100}% ${n * 100}%;background-position:${(i % n) / (n - 1) * 100}% ${Math.floor(i / n) / (n - 1) * 100}%`;
-const faceHTML = (g, i, size = 40) => ART[g + '_faces'] ? `<span class="art-face" style="width:${size}px;height:${size}px;${spriteCSS(ART[g + '_faces'], 2, i)}"></span>` : '';
+const faceHTML = (g, i, size = 40) => ART[g + '_faces'] ? `<span class="art-face" style="width:${size}px;height:${size}px;${spriteCSS(artRef(g + '_faces'), 2, i)}"></span>` : '';
 const iconHTML = (i, size = 20) => ART.icons ? `<span class="art-icon" style="width:${size}px;height:${size}px;${spriteCSS(ART.icons, 4, i)}"></span>` : '';
 const faceSVG = (g, i, r) => `<svg x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" viewBox="${(i % 2) * 100} ${Math.floor(i / 2) * 100} 100 100" style="overflow:hidden" overflow="hidden"><image href="${artRef(g + '_faces')}" width="200" height="200" preserveAspectRatio="none"/></svg>`;
 const artWait = [];
 function loadArt(name) {
   // 轉成 data URL：結局卡要把畫面畫進 canvas，外部圖片連結會畫不出來
   const get = ext => fetch(`art/${name}.${ext}?v=${ART_VER}`).then(r => (r.ok ? r.blob() : null)).catch(() => null);
-  return get('jpg').then(b => b || get('png')).then(b => b && b.type.startsWith('image') ? new Promise(ok => { const fr = new FileReader(); fr.onload = () => { ART[name] = fr.result;
+  return get('jpg').then(b => b || get('png')).then(b => b && b.type.startsWith('image') ? new Promise(ok => { const fr = new FileReader(); fr.onload = () => { ART[name] = fr.result; try { ART_URL[name] = URL.createObjectURL(b); } catch (e) {}
       // 角落是透明的就不用「色彩增值」去白底
       const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 4, 4, 0, 0, 4, 4); ART_CLEAR[name] = x.getImageData(0, 0, 1, 1).data[3] < 20; } catch (e) {} ok(); }; im.onerror = ok; im.src = fr.result; }; fr.readAsDataURL(b); }) : loadArtImg(name)).catch(() => loadArtImg(name));
 }
@@ -5621,13 +5626,15 @@ function loadArtImg(name) {
   const tryExt = ext => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `art/${name}.${ext}?v=${ART_VER}`; });
   return tryExt('jpg').then(im => im || tryExt('png')).then(im => {
     if (!im) return null;
-    ART[name] = im.src.split('?')[0];
+    ART[name] = im.src.split('?')[0]; ART_URL[name] = ART[name];
     if (/\.png$/.test(ART[name])) ART_CLEAR[name] = /^(m|f)_|^partner_|^npc_|^pig|^icons/.test(name);
     return null;
   });
 }
 let ART_TOK = false, FACE_ID = 0;   // 舊房間的程式會把 id 加尾碼，圖片資料要先用代號，畫完再換回來
-const artRef = n => (ART_TOK ? `@@${n}@@` : ART[n]);
+/* v3.2 畫面上用短網址（blob:），結局卡匯出圖片時才用 data URL；35 人的課堂大螢幕不會因為重複貼大圖而變慢 */
+const ART_URL = {}; let ART_EXPORT = false;
+const artRef = n => (ART_TOK ? `@@${n}@@` : ART_EXPORT ? ART[n] : (ART_URL[n] || ART[n]));
 const charKey = (g, ph) => ART[`${g}_${ph}`] ? `${g}_${ph}` : ART[`${g}_college`] ? `${g}_college` : null;
 const charArt = (g, ph) => { const k = charKey(g, ph); return k ? artRef(k) : null; };
 const hasCharArt = () => !!(ART.m_college || ART.f_college);
@@ -5796,6 +5803,9 @@ showMeet = function (log, next) {
   }
   return out;
 };
+
+const _roomSVGStringA = roomSVGString;
+roomSVGString = function () { ART_EXPORT = true; try { return _roomSVGStringA.apply(this, arguments); } finally { ART_EXPORT = false; } };
 </script>
 <script>
 /* =====================================================
@@ -5803,7 +5813,15 @@ showMeet = function (log, next) {
    - 連線：Firebase Realtime Database（或 ?local=1 本機示範）
    - 老師控場：開始 → 第 N 年 → 公布結果 → 下一年 … → 最終排名
 ===================================================== */
-const FIREBASE_CONFIG = null;   // 可直接貼上 Firebase 設定物件，學生連結就會更短（選填）
+const FIREBASE_CONFIG = {   // v3.3 老師的 Firebase（課堂模式＋線上排行榜）；apiKey 會公開在網頁裡是正常的，讀寫權限由資料庫規則控制
+  apiKey: "AIzaSyAlT3d4eeoJsnA0C4Rvv7PEqV65SFvx5po",
+  authDomain: "finance-life-c8af6.firebaseapp.com",
+  databaseURL: "https://finance-life-c8af6-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "finance-life-c8af6",
+  storageBucket: "finance-life-c8af6.firebasestorage.app",
+  messagingSenderId: "593778329520",
+  appId: "1:593778329520:web:b157f83da5ebbc40b4b875"
+};
 const CR = (() => {
   const FB_VER = '10.12.2';
   const QS = new URLSearchParams(location.search);
@@ -5925,7 +5943,7 @@ const CR = (() => {
       <p>像 Kahoot 一樣：大螢幕顯示房間代碼和 QR code，學生用手機加入；老師按「下一回合」，全班一起前進（一回合＝兩年，共 5 回合），每回合公布排行榜和全班選擇統計。</p>
       <h3>1. 連線方式</h3>
       <div class="cr-two">
-        <label class="cr-opt"><input type="radio" name="crnet" value="fb" ${FIREBASE_CONFIG || saved ? 'checked' : ''}> <b>Firebase（上課用）</b><small>學生用自己的手機連線。第一次要貼上 Firebase 設定（只要設定一次）。</small></label>
+        <label class="cr-opt"><input type="radio" name="crnet" value="fb" ${FIREBASE_CONFIG || saved ? 'checked' : ''}> <b>Firebase（上課用）</b><small>${FIREBASE_CONFIG ? '學生用自己的手機掃 QR Code 連線。已經設定好了，直接建立房間就可以。' : '學生用自己的手機連線。第一次要貼上 Firebase 設定（只要設定一次）。'}</small></label>
         <label class="cr-opt"><input type="radio" name="crnet" value="local" ${FIREBASE_CONFIG || saved ? '' : 'checked'}> <b>本機示範</b><small>不用網路設定。只能在同一台電腦、同一個瀏覽器開多個分頁測試。</small></label>
       </div>
       <div id="crCfgWrap" class="${FIREBASE_CONFIG ? 'hidden' : ''}">
@@ -6154,11 +6172,11 @@ const CR = (() => {
       <div class="cr-brand">十年錢途・課堂模式</div>
       <h2>加入房間 <span class="cr-code-s"><b>${h(st.code)}</b></span></h2>
       ${sv ? `<div class="card"><p>👋 歡迎回來，<b>${h(sv.name)}</b>！你上次玩到第 ${sv.year} 年。</p><button class="btn green big" onclick="CR.rejoin()">繼續我的十年 ▶</button></div><p class="muted center">或用新角色重新加入：</p>` : ''}
-      <h3>你的名字（大螢幕會顯示，建議用網名）</h3>
+      <h3>你的名字（會顯示在大螢幕上）</h3>
       <input class="name-input" id="crName" maxlength="8" placeholder="例如：小明" autocomplete="off">
       <h3>選角色</h3>
       <div class="cr-g"><button class="btn cr-gb sel" data-g="m" onclick="CR.pickG('m')">${ava('m', 56)}<div>男生</div></button><button class="btn cr-gb" data-g="f" onclick="CR.pickG('f')">${ava('f', 56)}<div>女生</div></button></div>
-      <h3 id="crLookH">打扮你的角色</h3><div id="crLook"></div>
+      <h3 id="crLookH">打扮你的角色</h3><div id="crLook"></div><div id="crExtra"></div>
       <p class="err" id="crJoinErr"></p>
       <button class="btn green big" style="width:100%" onclick="CR.join()">加入 ▶</button>
       <p class="muted center mt"><a href="${location.pathname}" style="color:inherit">不是上課？回一般模式</a></p></div>`;
@@ -6174,7 +6192,7 @@ const CR = (() => {
     st.name = n;
     const lk = {...(st.look || lookDefault(st.g))}; delete lk.touched;
     pushPlayer({name:n, g:st.g, look:lk, y:0, score:0, total:0, joined:Date.now()});
-    draft = {gender:st.g, name:n, mode:'class', code:st.code, goal:null, look:lk};
+    draft = {gender:st.g, name:n, mode:'class', code:st.code, goal:null, look:lk, home:(draft && draft.home) || 'dorm', trait:(draft && draft.trait) || ''};
     ls.del(saveKey());
     startQuiz();
   }
@@ -6722,8 +6740,8 @@ renderEnd = function () {
    v3.1 參考其他人生模擬遊戲加入：
    住處選擇、個人特質、開場故事＋結局揭曉理財天賦、封面版本號＋更新重點、今日挑戰、小鎮故事收集＋寶藏
 ===================================================== */
-const GAME_VER = 'v3.1';
-const GAME_NEWS = ['🏠 大學住哪裡、✨ 個人特質，每次玩都不一樣', '🗓 今日挑戰：每天一組景氣，下課也能比分數', '📖 小鎮故事收集和 💎 隱藏寶藏'];
+const GAME_VER = 'v3.3';
+const GAME_NEWS = ['🌐 線上排行榜：用自己的手機也能和全班比', '🏠 住處、✨ 個人特質，課堂模式也能選', '🗓 今日挑戰、📖 小鎮故事和 💎 隱藏寶藏'];
 
 /* ---------- 1. 住處 ---------- */
 const HOMES = [
@@ -6746,15 +6764,26 @@ draft.home = draft.home || 'dorm';
 draft.trait = draft.trait || '';
 function pickHome(id) { draft.home = id; document.querySelectorAll('#homePick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === id)); BGM.sfx('click'); }
 function pickTrait(id) { draft.trait = id; document.querySelectorAll('#traitPick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === id)); BGM.sfx('click'); }
-function injectCreate() {
-  const sc = document.getElementById('s-create'); if (!sc || sc.querySelector('#homePick')) return;
-  const h = [...sc.querySelectorAll('h3')].find(x => /遊戲模式/.test(x.textContent)); if (!h) return;
-  h.insertAdjacentHTML('beforebegin', `<h3>🏠 大學四年住哪裡？</h3>
+function pickersHTML() {
+  return `<h3>🏠 大學四年住哪裡？</h3>
     <div class="opt-grid" id="homePick">${HOMES.map(o => `<button class="opt-card ${o.id === draft.home ? 'sel' : ''}" data-id="${o.id}" onclick="pickHome('${o.id}')"><span class="oc-i">${o.i}</span><b>${o.n}</b><small>${o.d}</small><em>${o.fx}</em></button>`).join('')}</div>
     <h3>✨ 選一個個人特質</h3>
     <div class="opt-grid three" id="traitPick">${TRAITS.map(o => `<button class="opt-card ${o.id === draft.trait ? 'sel' : ''}" data-id="${o.id}" onclick="pickTrait('${o.id}')"><span class="oc-i">${o.i}</span><b>${o.n}</b><small class="pos">＋ ${o.good}</small><small class="neg">－ ${o.bad}</small></button>`).join('')}</div>
-    <p class="muted">特質有好處也有代價，沒有最好的，看你想怎麼玩。不選就是「普通人」。</p>`);
+    <p class="muted">特質有好處也有代價，沒有最好的，看你想怎麼玩。不選就是「普通人」。</p>`;
 }
+function injectCreate() {
+  const sc = document.getElementById('s-create'); if (!sc || sc.querySelector('#homePick')) return;
+  const h = [...sc.querySelectorAll('h3')].find(x => /遊戲模式/.test(x.textContent)); if (!h) return;
+  h.insertAdjacentHTML('beforebegin', pickersHTML());
+}
+/* 課堂模式加入畫面也能選住處和特質 */
+const _showX = show;
+show = function (id) {
+  const r = _showX.apply(this, arguments);
+  if (id === 's-cr-join') { const w = document.getElementById('crExtra'); if (w && !w.querySelector('#homePick')) { draft.home = draft.home || 'dorm'; draft.trait = draft.trait || ''; w.innerHTML = pickersHTML(); } }
+  return r;
+};
+(() => { const w = document.getElementById('crExtra'); if (w && !w.querySelector('#homePick')) { draft.home = draft.home || 'dorm'; draft.trait = draft.trait || ''; w.innerHTML = pickersHTML(); } })();
 injectCreate();
 const _goCreateX = goCreate;
 goCreate = function () { const r = _goCreateX.apply(this, arguments); draft.home = draft.home || 'dorm'; draft.trait = draft.trait || ''; injectCreate(); document.querySelectorAll('#homePick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === draft.home)); document.querySelectorAll('#traitPick .opt-card').forEach(c => c.classList.toggle('sel', c.dataset.id === draft.trait)); return r; };
@@ -6979,6 +7008,91 @@ renderResult = function (R) {
   }
   return out;
 };
+
+/* =====================================================
+   v3.2 線上排行榜（用課堂模式同一個 Firebase）
+   FIREBASE_CONFIG 有填才會啟用；沒填就跟以前一樣只有「這台裝置」的排行榜
+   資料路徑：board/all/<裝置_日期>、board/c_<代碼>/<裝置>；同一台裝置一天（或同一個代碼）只留最高分
+===================================================== */
+const ONLINE = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
+const DEV_ID = (() => { try { let d = localStorage.getItem('pxlife_dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('pxlife_dev', d); } return d; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 8); } })();
+const BAD_WORDS = ['幹', '靠北', '靠腰', '白癡', '白痴', '智障', '腦殘', '機掰', '雞掰', '屌', '婊', '操你', 'fuck', 'shit', 'bitch'];
+const cleanName = n => { let s = String(n || '玩家').trim().slice(0, 10); if (BAD_WORDS.some(w => s.toLowerCase().includes(w))) s = '神秘玩家'; return s || '玩家'; };
+let fbDB = null;
+function boardDB() {
+  if (!ONLINE) return Promise.reject(new Error('off'));
+  if (fbDB) return Promise.resolve(fbDB);
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const V = '10.12.2';
+  return (window.firebase && firebase.database ? Promise.resolve() : load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`).then(() => load(`https://www.gstatic.com/firebasejs/${V}/firebase-database-compat.js`)))
+    .then(() => { const app = firebase.apps.find(a => a.name === 'board') || firebase.initializeApp(FIREBASE_CONFIG, 'board'); fbDB = app.database(); return fbDB; });
+}
+const dayKey = () => { const d = new Date(); return String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
+function boardPut(path, entry) {
+  return boardDB().then(db => db.ref(path).transaction(old => (old && old.score >= entry.score) ? undefined : entry));
+}
+const _addRankO = addRank;
+addRank = function (e) {
+  const out = _addRankO.apply(this, arguments);
+  if (ONLINE && S) {
+    const gl = goalOf(S);
+    const entry = {name:cleanName(S.name), g:S.gender || 'm', score:Math.round(e.score), grade:e.grade, total:Math.round(e.tot), goal:gl ? gl.i : '', goalOk:!!(gl && gl.ok(S)),
+      risk:S.risk || '', code:String(S.world.code || ''), mode:S.mode || 'free', day:dayKey(), t:Date.now()};
+    boardPut(`board/all/${DEV_ID}_${entry.day}`, entry).catch(() => {});
+    if (S.mode === 'class' && entry.code) boardPut(`board/c_${entry.code}/${DEV_ID}`, entry).catch(() => {});
+  }
+  return out;
+};
+/* 排行榜畫面：上方加分頁 */
+let rankTab = ONLINE ? 'all' : 'dev', rankCode = '';
+const _showRankO = showRank;
+function rankTabs() {
+  if (!ONLINE) return '';
+  const t = (id, n) => `<button class="btn small ${rankTab === id ? 'green' : 'gray'}" onclick="openRankTab('${id}')">${n}</button>`;
+  return `<div class="rank-tabs">${t('all', '🌐 全部玩家')}${t('today', '🗓 今日挑戰')}${t('code', '🏫 班級代碼')}${t('dev', '📱 這台裝置')}</div>`;
+}
+function openRankTab(id) { rankTab = id; showRank(); }
+showRank = function () {
+  if (rankTab === 'dev' || !ONLINE) {
+    const r = _showRankO.apply(this, arguments);
+    const box = document.querySelector('#s-rank .box h2'); if (box) box.insertAdjacentHTML('afterend', rankTabs());
+    return r;
+  }
+  const back = S && S.finished ? 's-end' : 's-title';
+  const title = {all:'🌐 全部玩家 TOP 20', today:`🗓 今日挑戰 ${todayCode()} TOP 20`, code:'🏫 班級代碼排行'}[rankTab];
+  $('#s-rank').innerHTML = `<div class="box"><h2>🏆 排行榜</h2>${rankTabs()}<h3>${title}</h3>
+    ${rankTab === 'code' ? `<div class="row"><input id="rankCode" inputmode="numeric" placeholder="輸入代碼" value="${esc(rankCode)}" style="max-width:140px"><button class="btn small green" onclick="rankCode=$('#rankCode').value.trim();showRank()">查詢</button></div>` : ''}
+    <div id="rankOnline"><p class="muted">讀取中…</p></div>
+    <p class="muted mt">每台裝置每天（或每個代碼）只留最高分。</p>
+    <div class="row mt"><button class="btn" onclick="show('${back}')">◀ 返回</button></div></div>`;
+  show('s-rank');
+  const path = rankTab === 'all' ? 'board/all' : rankTab === 'today' ? `board/c_${todayCode()}` : (rankCode ? `board/c_${rankCode}` : '');
+  const box = $('#rankOnline');
+  if (!path) { box.innerHTML = '<p class="muted">輸入老師給的代碼，看同一段景氣裡大家的排名。</p>'; return; }
+  boardDB().then(db => db.ref(path).orderByChild('score').limitToLast(20).once('value')).then(snap => {
+    const L = []; snap.forEach(c => { L.push(c.val()); });
+    L.sort((a, b) => b.score - a.score);
+    box.innerHTML = L.length ? `<div style="overflow-x:auto"><table class="rank-table"><tr><th>#</th><th>名字</th><th>目標</th><th>等級</th><th class="num">總分</th><th class="num">總資產</th>${rankTab === 'all' ? '<th>代碼</th>' : ''}</tr>
+      ${L.map((r, i) => `<tr class="${i === 0 ? 'rank-1' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.goal ? esc(r.goal) + (r.goalOk ? '✓' : '✗') : '—'}</td><td><b>${esc(r.grade)}</b></td><td class="num">${r.score}</td><td class="num">${money(r.total)}</td>${rankTab === 'all' ? `<td>${esc(r.code)}</td>` : ''}</tr>`).join('')}</table></div>`
+      : '<p>還沒有人上榜，搶第一名吧！</p>';
+  }).catch(() => { box.innerHTML = '<p class="neg">連不上線上排行榜（可能是網路問題），可以先看「📱 這台裝置」。</p>'; });
+};
+/* v3.2.1 課堂模式：學生結局畫面最上面顯示「全班第幾名」，其他同學看完結局後會自動更新 */
+function crEndRank() {
+  try {
+    const cs = typeof CR !== 'undefined' && CR.state; if (!cs || cs.role !== 'student' || !cs.pid || !S || !S.finished) return;
+    const sc = document.getElementById('s-end'); if (!sc || sc.classList.contains('hidden')) return;
+    const ps = Object.entries(cs.players || {}).map(([id, p]) => ({id, ...p})).filter(p => p.name)
+      .sort((a, b) => (b.score || 0) - (a.score || 0) || (b.total || 0) - (a.total || 0));
+    const me = ps.findIndex(p => p.id === cs.pid); if (me < 0) return;
+    const done = ps.filter(p => p.grade).length, medal = ['🥇', '🥈', '🥉'][me] || '🏅';
+    const html = `<div class="cr-end-rank"><span class="m">${medal}</span><div><small>全班排名</small><b>第 ${me + 1} 名</b><small>共 ${ps.length} 人${done < ps.length ? `・還有 ${ps.length - done} 人沒看完結局，名次可能會變` : ''}</small></div></div>`;
+    let el = document.getElementById('crEndRank');
+    if (!el) { sc.insertAdjacentHTML('afterbegin', `<div id="crEndRank"></div>`); el = document.getElementById('crEndRank'); }
+    el.innerHTML = html;
+  } catch (e) {}
+}
+setInterval(crEndRank, 2000);
 </script>
 </body>
 </html>
